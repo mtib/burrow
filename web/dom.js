@@ -64,7 +64,7 @@ export const I = {
   file: svg('<path d="M10.5 5.5l-4.25 4.25a1.25 1.25 0 0 0 1.75 1.75l4.5-4.5a2.5 2.5 0 0 0-3.5-3.5l-4.5 4.5a3.75 3.75 0 0 0 5.3 5.3l3.7-3.7"/>'),
 };
 // The app icon's mark (web/icons/icon.svg, on a 32 grid), in the text colour.
-export const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.2" fill="currentColor"/><path d="M9 23.375v-6a7 7 0 0 1 14 0v6" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></svg>';
+export const LOGO = '<svg viewBox="112 64 800 880" aria-hidden="true"><path d="M512 370C560 370 602 377 642 391C650 300 688 116 762 104C846 92 838 330 768 458C822 510 852 578 852 652C852 812 716 908 512 908C308 908 172 812 172 652C172 578 202 510 256 458C186 330 178 92 262 104C336 116 374 300 382 391C422 377 464 370 512 370Z" fill="#f2f2f2"/><ellipse cx="744" cy="286" rx="27" ry="96" transform="rotate(11 744 286)" fill="#ff9a80"/><ellipse cx="280" cy="286" rx="27" ry="96" transform="rotate(-11 280 286)" fill="#ff9a80"/><ellipse cx="288" cy="730" rx="58" ry="36" fill="#ff9a80"/><ellipse cx="736" cy="730" rx="58" ry="36" fill="#ff9a80"/><path d="M280 560V604A60 60 0 0 0 400 604V560M624 560V604A60 60 0 0 0 744 604V560M424 720V740A44 44 0 0 0 512 740A44 44 0 0 0 600 740V720" fill="none" stroke="#000" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // Room to keep popovers from the screen edges: 8px plus the safe-area inset (notch, home indicator).
 // env() can't be read from script, so a hidden probe carries it as padding.

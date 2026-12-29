@@ -5,6 +5,7 @@ mod assets;
 mod auth;
 mod backup;
 mod bases;
+mod buwu;
 mod comments;
 mod notify;
 mod push;

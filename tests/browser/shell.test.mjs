@@ -127,7 +127,7 @@ test('hovering a block scrolled under the top bar puts nothing on the bar', asyn
 test('one ⋯ in the sidebar has everything that isn’t a new page', async () => {
   assert.equal(await app.ev(`document.querySelectorAll('.brand .brand-more').length`), 0)
   await app.click('.side-more')
-  assert.equal(await app.ev(`[...document.querySelectorAll('.menu .menu-item')].map(n => n.textContent).join(', ')`), 'New folder, New database, New journal, Link from another Burrow, Export all notes (.zip)')
+  assert.equal(await app.ev(`[...document.querySelectorAll('.menu .menu-item')].map(n => n.textContent).join(', ')`), 'New folder, New database, New journal, Link from another buwu, Export all notes (.zip)')
   await app.shot('side-menu')
   await app.key('Escape')
 })
@@ -154,7 +154,7 @@ test('Settings tells about backups, and makes one', async () => {
   const card = `document.querySelector('.set-panel .set-sec')`
   await app.stop(); await app.start({ BURROW_BACKUP_DIR: 'off' })
   await app.load('#/.settings/about')
-  await app.see(`/Off. Burrow saves/.test(${card}?.textContent)`)
+  await app.see(`/Off. buwu saves/.test(${card}?.textContent)`)
   await app.shot('backup-off')
   const dir = path.join(app.tmp, 'copies')
   await app.stop(); await app.start({ BURROW_BACKUP_DIR: dir })

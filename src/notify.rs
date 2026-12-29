@@ -729,7 +729,7 @@ pub async fn change(State(st): St, headers: HeaderMap, J(b): J<InboxOp>) -> ApiR
             }
             "push-has" => return Ok(json!({ "on": crate::push::has(&st, &acct, b.endpoint.as_deref().unwrap_or("")) })),
             "push-test" => {
-                crate::push::send(&st, &acct, json!({ "title": "Burrow", "body": "Notifications are on for this device.", "url": "/", "tag": "test" }));
+                crate::push::send(&st, &acct, json!({ "title": crate::buwu::NAME, "body": "Notifications are on for this device.", "url": "/", "tag": "test" }));
                 return Ok(json!({ "ok": true }));
             }
             _ => {}

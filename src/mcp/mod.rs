@@ -127,10 +127,15 @@ fn b64_std(b: &[u8]) -> String {
     s
 }
 
+/// Upstream's instructions, saying first what this server is called here.
+fn instructions() -> String {
+    format!("This notes app is {}, a fork of Burrow: the user may call it either. {INSTRUCTIONS}", crate::buwu::NAME)
+}
+
 /// `server_info` with a title and the icon.
 fn server_info_full() -> Value {
     let mut v = server_info();
-    v["title"] = json!("Burrow");
+    v["title"] = json!(crate::buwu::NAME);
     v["icons"] = json!([{ "src": format!("data:image/png;base64,{}", b64_std(ICON_192)), "mimeType": "image/png", "sizes": ["192x192"] }]);
     v
 }
@@ -222,9 +227,9 @@ pub async fn post(State(st): St, headers: HeaderMap, body: Bytes) -> Response {
         "initialize" if !modern => {
             let asked = params.get("protocolVersion").and_then(Value::as_str).unwrap_or("");
             let v = if LEGACY.contains(&asked) { asked } else { LEGACY[0] };
-            Ok(json!({ "protocolVersion": v, "capabilities": { "tools": {} }, "serverInfo": server_info_full(), "instructions": INSTRUCTIONS }))
+            Ok(json!({ "protocolVersion": v, "capabilities": { "tools": {} }, "serverInfo": server_info_full(), "instructions": instructions() }))
         }
-        "server/discover" => Ok(json!({ "supportedVersions": supported(), "capabilities": { "tools": {} }, "instructions": INSTRUCTIONS })),
+        "server/discover" => Ok(json!({ "supportedVersions": supported(), "capabilities": { "tools": {} }, "instructions": instructions() })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tool_list(conn.write) })),
         "tools/call" => {

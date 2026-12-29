@@ -53,7 +53,7 @@ impl From<std::io::Error> for ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        (self.status, Json(serde_json::json!({ "error": self.msg }))).into_response()
+        (self.status, Json(serde_json::json!({ "error": crate::buwu::message(&self.msg) }))).into_response()
     }
 }
 

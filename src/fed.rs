@@ -166,7 +166,7 @@ impl Fed {
 /// "Anna’s Burrow" (a Burrow still called "Burrow": "another Burrow").
 pub fn burrow_label(name: &str) -> String {
     let n = name.trim();
-    if n.is_empty() || n == "Burrow" { "another Burrow".into() } else { format!("{n}’s Burrow") }
+    if n.is_empty() || n == "Burrow" { crate::buwu::text("another Burrow") } else { format!("{n}’s {}", crate::buwu::NAME) }
 }
 
 /// A person's name from another Burrow: no control characters, at most 60 characters.
@@ -1082,7 +1082,7 @@ pub async fn change(State(st): State<Arc<AppState>>, headers: HeaderMap, J(b): J
                         }
                         Ok(json!({ "ok": true, "name": name, "version": v["version"] }))
                     }
-                    Err(e) => Ok(json!({ "ok": false, "error": e.message(&p) })),
+                    Err(e) => Ok(json!({ "ok": false, "error": crate::buwu::message(&e.message(&p)) })),
                 }
             }
             "remove" => {

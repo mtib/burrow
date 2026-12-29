@@ -603,14 +603,14 @@ mod tests {
         let anna_owner = format!("{}={}", crate::auth::SESSION_COOKIE, anna.new_session(SessionKind::Owner));
         let (_, _, b) = req(&anna_url, "GET", "/api/comments?path=Trips/Rome.md", &[("Cookie", anna_owner.as_str())], "").await;
         let v: Value = serde_json::from_slice(&b).unwrap();
-        assert_eq!(v["threads"][0]["messages"][0]["who"].as_str(), Some("Bo · Bo’s Burrow"), "{v}");
+        assert_eq!(v["threads"][0]["messages"][0]["who"].as_str(), Some("Bo · Bo’s buwu"), "{v}");
         let (_, _, b) = req(&bo_url, "GET", &format!("/api/remote/{id}/comments?path=Trips/Rome.md"), &ck, "").await;
         let v: Value = serde_json::from_slice(&b).unwrap();
         assert_eq!(v["threads"][0]["messages"][0]["who"].as_str(), Some("You"), "{v}");
         // Bo's edit, as Anna's history shows it once she writes over it
         let w = crate::history::Writer { by: "share:x".into(), name: Some("Bo".into()), person: true, of: None, via: None, remote: Some("Bo".into()) };
         let users = anna.users.lock().unwrap().clone();
-        assert_eq!(crate::history::label(&w, &crate::history::Writer::owner(), &[], &users).1, "Bo · Bo’s Burrow");
+        assert_eq!(crate::history::label(&w, &crate::history::Writer::owner(), &[], &users).1, "Bo · Bo’s buwu");
         // a file: served the way ours are, sandboxed
         let (s, head, _) = req(&bo_url, "GET", &format!("/api/remote/{id}/file?path=Trips/map.svg"), &ck, "").await;
         let head = head.to_ascii_lowercase();
@@ -674,7 +674,7 @@ mod tests {
         assert_eq!((sh.to_remote.as_deref(), sh.claimed.as_deref(), sh.path.as_str()), (Some("bo"), Some(peer.id.as_str()), ""));
         let (_, _, b) = req(&anna_url, "GET", "/api/shares", &ack, "").await;
         let l: Value = serde_json::from_slice(&b).unwrap();
-        assert_eq!((l[0]["kind"].as_str(), l[0]["to"]["username"].as_str(), l[0]["to"]["burrow"].as_str()), (Some("account"), Some("bo"), Some("Bo’s Burrow")));
+        assert_eq!((l[0]["kind"].as_str(), l[0]["to"]["username"].as_str(), l[0]["to"]["burrow"].as_str()), (Some("account"), Some("bo"), Some("Bo’s buwu")));
         let id = r["id"].as_str().unwrap().to_string();
         let (s, _, b) = req(&bo_url, "GET", &format!("/api/remote/{id}/note?path=Trips/Rome.md"), &bck, "").await;
         assert_eq!(s, 200, "{}", String::from_utf8_lossy(&b));
@@ -700,7 +700,7 @@ mod tests {
         let (_, _, b) = req(&anna_url, "GET", "/api/inbox", &ack, "").await;
         let ib: Value = serde_json::from_slice(&b).unwrap();
         let seen: Vec<_> = ib["items"].as_array().unwrap().iter().map(|n| (n["kind"].as_str().unwrap().to_string(), n["title"].as_str().unwrap().to_string(), n["who"].as_str().unwrap().to_string())).collect();
-        assert_eq!(seen, [("accepted".into(), "Diary".into(), "Bo · Bo’s Burrow".into()), ("claimed".into(), "Trips".into(), "Bo · Bo’s Burrow".into())], "{ib}");
+        assert_eq!(seen, [("accepted".into(), "Diary".into(), "Bo · Bo’s buwu".into()), ("claimed".into(), "Trips".into(), "Bo · Bo’s buwu".into())], "{ib}");
         assert_eq!(bo.remote.list.lock().unwrap().len(), 1);
         assert!(anna.find_share(&inv).unwrap().taken.is_some());
         let (s, _, _) = req(&anna_url, "GET", "/api/share-info", &[("X-Burrow-Share", inv.as_str())], "").await;
@@ -730,7 +730,7 @@ mod tests {
         assert_eq!(s, 200);
         let v: Value = serde_json::from_slice(&b).unwrap();
         assert_eq!(v["exists"], json!(false));
-        assert_eq!((v["remote"][0]["peer"].as_str(), v["remote"][0]["name"].as_str(), v["remote"][0]["burrow"].as_str()), (Some(peer.id.as_str()), Some("Bo"), Some("Bo’s Burrow")));
+        assert_eq!((v["remote"][0]["peer"].as_str(), v["remote"][0]["name"].as_str(), v["remote"][0]["burrow"].as_str()), (Some(peer.id.as_str()), Some("Bo"), Some("Bo’s buwu")));
         // someone who isn't there
         let share = |un: &str, path: &str| json!({ "to_remote": { "peer": peer.id, "username": un }, "name": "Bo", "perm": "edit", "items": [{ "path": path, "perm": "edit" }] }).to_string();
         let (s, _, _) = req(&anna_url, "POST", "/api/shares", &ack, &share("nobody", "Trips")).await;
@@ -740,7 +740,7 @@ mod tests {
         let (s, _, b) = req(&anna_url, "POST", "/api/shares", &ack, &share("bo", "Trips")).await;
         assert_eq!(s, 200, "{}", String::from_utf8_lossy(&b));
         let v: Value = serde_json::from_slice(&b).unwrap();
-        assert_eq!((v["kind"].as_str(), v["to"]["username"].as_str(), v["to"]["burrow"].as_str()), (Some("account"), Some("bo"), Some("Bo’s Burrow")));
+        assert_eq!((v["kind"].as_str(), v["to"]["username"].as_str(), v["to"]["burrow"].as_str()), (Some("account"), Some("bo"), Some("Bo’s buwu")));
         let token = v["token"].as_str().unwrap().to_string();
         let (_, _, b) = req(&bo_url, "GET", "/api/remote", &bck, "").await;
         let l: Value = serde_json::from_slice(&b).unwrap();
@@ -749,7 +749,7 @@ mod tests {
         let (_, _, b) = req(&bo_url, "GET", "/api/inbox", &bck, "").await;
         let ib: Value = serde_json::from_slice(&b).unwrap();
         let n = &ib["items"][0];
-        assert_eq!((n["kind"].as_str(), n["title"].as_str(), n["who"].as_str(), n["url"].as_str()), (Some("share"), Some("Trips"), Some("Anna · Anna’s Burrow"), Some(format!("/r/{id}").as_str())));
+        assert_eq!((n["kind"].as_str(), n["title"].as_str(), n["who"].as_str(), n["url"].as_str()), (Some("share"), Some("Trips"), Some("Anna · Anna’s buwu"), Some(format!("/r/{id}").as_str())));
         // he opens it: only what she shared
         let (s, _, b) = req(&bo_url, "GET", &format!("/api/remote/{id}/tree"), &bck, "").await;
         assert_eq!(s, 200);
@@ -759,7 +759,7 @@ mod tests {
         let (s, _, b) = req(&bo_url, "GET", "/api/remote-search?q=rome", &bck, "").await;
         assert_eq!(s, 200);
         let v: Value = serde_json::from_slice(&b).unwrap();
-        assert_eq!((v[0]["id"].as_str(), v[0]["from"].as_str()), (Some(id.as_str()), Some("Anna’s Burrow")), "{v}");
+        assert_eq!((v[0]["id"].as_str(), v[0]["from"].as_str()), (Some(id.as_str()), Some("Anna’s buwu")), "{v}");
         assert!(v[0]["results"][0]["path"].as_str().unwrap().ends_with("Rome.md"), "{v}");
         let (_, _, b) = req(&bo_url, "GET", "/api/remote-search?q=private", &bck, "").await;
         assert_eq!(serde_json::from_slice::<Value>(&b).unwrap(), json!([]));
@@ -787,10 +787,10 @@ mod tests {
         let kinds: Vec<&str> = items.iter().filter_map(|n| n["kind"].as_str()).collect();
         assert!(kinds.contains(&"mention") && kinds.contains(&"comment"), "{items:?}");
         let m = items.iter().find(|n| n["kind"] == "mention").unwrap();
-        assert_eq!((m["who"].as_str(), m["title"].as_str(), m["url"].as_str()), (Some("Anna · Anna’s Burrow"), Some("Rome"), Some(format!("/r/{id}#/Trips/Rome.md").as_str())));
+        assert_eq!((m["who"].as_str(), m["title"].as_str(), m["url"].as_str()), (Some("Anna · Anna’s buwu"), Some("Rome"), Some(format!("/r/{id}#/Trips/Rome.md").as_str())));
         // the people she can mention there include him
         let (_, _, b) = req(&anna_url, "GET", "/api/people?path=Trips/Rome.md", &ack, "").await;
-        assert!(String::from_utf8_lossy(&b).contains("Bo’s Burrow"), "{}", String::from_utf8_lossy(&b));
+        assert!(String::from_utf8_lossy(&b).contains("Bo’s buwu"), "{}", String::from_utf8_lossy(&b));
         // there's no link to open in a browser
         let (s, _, _) = req(&anna_url, "GET", "/api/share-info", &[("X-Burrow-Share", token.as_str())], "").await;
         assert_eq!(s, 410);

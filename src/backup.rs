@@ -388,7 +388,7 @@ fn status(st: &AppState) -> Value {
     json!({
         "on": true, "dir": dir, "running": n.running, "count": list.len(),
         "last": list.first().map(|(t, size)| json!({ "at": ms(*t), "size": size })), "oldest": list.last().map(|(t, _)| ms(*t)),
-        "error": n.error.as_ref().map(|e| e.0.clone()).or(unread),
+        "error": n.error.as_ref().map(|e| e.0.clone()).or(unread).map(|e| crate::buwu::message(&e)),
     })
 }
 

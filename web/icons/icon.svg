@@ -1,20 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Burrow app icon master (1024 grid). scripts/icons.mjs derives every icon from this file:
-       #bg is the full-bleed background, #mark the arch, #arch its outline (the silhouette icons use it alone).
-       The arch: centre line r 224 around (512, 556), legs to y 748, 96 wide with round ends. -->
-  <defs>
-    <linearGradient id="burrow-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3d3b35"/>
-      <stop offset="1" stop-color="#302f2a"/>
-    </linearGradient>
-    <!-- the soft shade just inside the arch: the way into the burrow -->
-    <linearGradient id="burrow-hole" gradientUnits="userSpaceOnUse" x1="0" y1="380" x2="0" y2="692">
-      <stop offset="0" stop-color="#000" stop-opacity=".28"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
+  <!-- buwu's app icon master (1024 grid): a bunny, since bunnies live in burrows, with a uwu face.
+       scripts/icons.mjs derives every icon from this file: #bg is the full-bleed background, #mark the
+       bunny, #arch its outline (upstream's name for it; the silhouette icons use it alone).
+       web/dom.js LOGO is the same drawing. No groups inside #mark: the script reads up to its first end tag. -->
+  <defs></defs>
   <g id="bg"><rect width="1024" height="1024" fill="#000"/></g>
   <g id="mark">
-    <path id="arch" d="M240 748V556A272 272 0 0 1 784 556V748A48 48 0 0 1 688 748V556A176 176 0 0 0 336 556V748A48 48 0 0 1 240 748Z" fill="#e8e8e8"/>
+    <path id="arch" d="M512 370C560 370 602 377 642 391C650 300 688 116 762 104C846 92 838 330 768 458C822 510 852 578 852 652C852 812 716 908 512 908C308 908 172 812 172 652C172 578 202 510 256 458C186 330 178 92 262 104C336 116 374 300 382 391C422 377 464 370 512 370Z" fill="#f2f2f2"/>
+    <ellipse cx="744" cy="286" rx="27" ry="96" transform="rotate(11 744 286)" fill="#ff9a80"/>
+    <ellipse cx="280" cy="286" rx="27" ry="96" transform="rotate(-11 280 286)" fill="#ff9a80"/>
+    <ellipse cx="288" cy="730" rx="58" ry="36" fill="#ff9a80"/>
+    <ellipse cx="736" cy="730" rx="58" ry="36" fill="#ff9a80"/>
+    <path d="M280 560V604A60 60 0 0 0 400 604V560M624 560V604A60 60 0 0 0 744 604V560M424 720V740A44 44 0 0 0 512 740A44 44 0 0 0 600 740V720" fill="none" stroke="#000" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

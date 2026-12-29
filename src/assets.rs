@@ -9,10 +9,10 @@ use axum::response::{IntoResponse, Response};
 
 use crate::notes::fnv1a64;
 
-static INDEX: &str = include_str!("../web/index.html");
-static MANIFEST: &[u8] = include_bytes!("../web/manifest.webmanifest");
+static INDEX: &str = include_str!(concat!(env!("OUT_DIR"), "/web/index.html"));
+static MANIFEST: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/web/manifest.webmanifest"));
 /// The service worker; `__BUILD__` and `__SHELL__` are filled in at startup (see `SW`).
-static SW_TEMPLATE: &str = include_str!("../web/sw.js");
+static SW_TEMPLATE: &str = include_str!(concat!(env!("OUT_DIR"), "/web/sw.js"));
 
 /// The app's scripts and styles gzipped at build time (build.rs): `GZ`, by file name.
 mod gz {
@@ -41,6 +41,7 @@ fn etag_of(body: &[u8]) -> HeaderValue {
 }
 
 fn asset(name: &'static str, body: &'static [u8], ctype: &'static str, gzip: bool) -> Asset {
+    let body = gz::NAMED.iter().find(|(n, _)| *n == name).map_or(body, |(_, b)| *b);
     let gz = gz::GZ.iter().find(|(n, _)| *n == name).map(|(_, b)| (Bytes::from_static(b), etag_of(b)));
     Asset { name, body: Bytes::from_static(body), ctype, gzip, etag: etag_of(body), gz }
 }
@@ -340,7 +341,7 @@ mod tests {
         }
         let (_, h2, plain) = get(serve(Path("app.js".into()), gz("identity")).await).await;
         assert!(h2.get(header::CONTENT_ENCODING).is_none());
-        assert_eq!(&plain[..], include_bytes!("../web/app.js"));
+        assert_eq!(&plain[..], crate::buwu::text(include_str!("../web/app.js")).as_bytes());
         assert_eq!(get(serve(Path("app.js".into()), gz("gzip;q=0")).await).await.1.get(header::CONTENT_ENCODING), None);
         // each encoding has its own etag
         assert!(gz::GZ.is_empty() || h[header::ETAG] != h2[header::ETAG]);

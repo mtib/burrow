@@ -16,11 +16,11 @@ pub fn manifest(url: &str) -> Value {
     json!({
         "manifest_version": "0.3",
         "name": "burrow",
-        "display_name": "Burrow",
+        "display_name": crate::buwu::text("Burrow"),
         "version": env!("CARGO_PKG_VERSION"),
-        "description": "Read, search and write your Burrow notes.",
-        "long_description": "Connects Claude to your Burrow server. Claude can search and read your notes, create pages, append to them, replace text in them, set their properties, move them, add attachments, comment on them and restore earlier versions, and read, fill in and change your databases. It can't delete or share anything, and password-locked folders stay closed. Every change is kept in the page's history.",
-        "author": { "name": "Burrow" },
+        "description": crate::buwu::text("Read, search and write your Burrow notes."),
+        "long_description": crate::buwu::text("Connects Claude to your Burrow server. Claude can search and read your notes, create pages, append to them, replace text in them, set their properties, move them, add attachments, comment on them and restore earlier versions, and read, fill in and change your databases. It can't delete or share anything, and password-locked folders stay closed. Every change is kept in the page's history."),
+        "author": { "name": crate::buwu::text("Burrow") },
         "icon": "icon.png",
         "server": {
             "type": "node",
@@ -34,7 +34,7 @@ pub fn manifest(url: &str) -> Value {
         "user_config": {
             "url": {
                 "type": "string",
-                "title": "Burrow address",
+                "title": crate::buwu::text("Burrow address"),
                 "description": "Your server's MCP address, ending in /mcp.",
                 "default": url,
                 "required": true
@@ -42,7 +42,7 @@ pub fn manifest(url: &str) -> Value {
             "token": {
                 "type": "string",
                 "title": "Access token",
-                "description": "Create one in Burrow under Settings → Claude.",
+                "description": crate::buwu::text("Create one in Burrow under Settings → Claude."),
                 "sensitive": true,
                 "required": true
             }
