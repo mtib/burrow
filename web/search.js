@@ -1,4 +1,4 @@
-// Full search (⌘⇧F): every note's text, with the query syntax the server
+// Full search (⌘K): every note's text, with the query syntax the server
 // parses (words, "phrases", -exclude, in:Folder, tag:x, key:value). Lazy-loaded
 // (and preloaded on idle) by app.js, which passes its helpers as `ctx`.
 // Note text only ever reaches the DOM as text nodes.

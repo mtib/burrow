@@ -56,6 +56,31 @@ test('search finds text in a page and opens it', async () => {
   await app.see(`location.hash.startsWith('#/Folder/Beta.md')`)
 })
 
+test('Ctrl+K searches, also from inside the text; Ctrl+Shift+K and the toolbar’s button make a link', async () => {
+  const searching = `document.activeElement.matches('dialog.sx[open] input')`, none = `!document.querySelector('dialog[open]')`
+  await app.go('Alpha.md')
+  await app.click('.bw-editor .bw-t')
+  await app.key('k', app.mod)
+  await app.see(searching)
+  await app.key('Escape'); await app.key('Escape')
+  await app.see(none)
+  await app.key('f', app.mod + ' shift'); await sleep(200)
+  assert.ok(await app.ev(none), 'upstream’s shortcut is gone')
+  const picker = `!!document.querySelector('[placeholder="Paste a link or search pages"]')`
+  await app.click('.bw-editor .bw-t')
+  await app.key('k', app.mod + ' shift')
+  await app.see(picker)
+  assert.ok(await app.ev(none), 'not the search')
+  await app.key('Escape')
+  await app.see('!(' + picker + ')')
+  await app.ev(`(() => { const t = document.querySelector('.bw-editor .bw-t'); t.focus(); getSelection().selectAllChildren(t) })()`)
+  await app.see(`!!document.querySelector('.fmtbar')?.checkVisibility()`)
+  await app.click('.fmtbar [aria-label^="Link"], .fmtbar [title^="Link"]')
+  await app.see(picker)
+  assert.ok(await app.ev(none), 'not the search')
+  await app.key('Escape')
+})
+
 test('the switcher jumps to a page by a few of its letters', async () => {
   await app.key('p', app.mod)
   await app.see(`document.activeElement.matches('dialog input')`)

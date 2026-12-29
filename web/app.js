@@ -318,8 +318,8 @@ function iconBtn(icon, title, onclick, extra = '') {
 function buildShell() {
   const share = !!S.token;
   // Opens the full search overlay (search.js); the field look says where to type.
-  U.search = el('button.search-btn', { type: 'button', 'aria-label': 'Search notes', 'aria-keyshortcuts': isMac ? 'Meta+Shift+F' : 'Control+Shift+F', onclick: () => { closeSide(); openSearch(); } },
-    el('span.search-icon', { html: I.search }), el('span.search-ph', { text: 'Search' }), el('kbd.search-kbd', { 'aria-hidden': 'true', text: isMac ? '⌘⇧F' : 'Ctrl+⇧F' }));
+  U.search = el('button.search-btn', { type: 'button', 'aria-label': 'Search notes', 'aria-keyshortcuts': isMac ? 'Meta+K' : 'Control+K', onclick: () => { closeSide(); openSearch(); } },
+    el('span.search-icon', { html: I.search }), el('span.search-ph', { text: 'Search' }), el('kbd.search-kbd', { 'aria-hidden': 'true', text: isMac ? '⌘K' : 'Ctrl+K' }));
   U.tree = el('nav.tree', { 'aria-label': 'Pages' });
   U.title = el('textarea.title', { rows: 1, placeholder: 'Untitled', 'aria-label': 'Page title', spellcheck: 'false' });
   U.host = el('div.editor-host');
@@ -1445,13 +1445,13 @@ const MD_SHORTCUTS = [
   ['```mermaid ↵', 'Diagram'], ['| a | b | ↵', 'Table'],
 ];
 const KEYS = [
-  [MOD + 'B', 'Bold'], [MOD + 'I', 'Italic'], [MOD + 'E', 'Inline code'], [MOD + 'K', 'Link'], ['[[', 'Link to a page'], ['@', 'Mention a person, a date or a reminder'], [MOD + (isMac ? '⇧M' : 'Shift+M'), 'Comment on the selection'], [MOD + (isMac ? '⇧S' : 'Shift+S'), 'Strikethrough'], [MOD + (isMac ? '⇧H' : 'Shift+H'), 'Highlight'],
+  [MOD + 'B', 'Bold'], [MOD + 'I', 'Italic'], [MOD + 'E', 'Inline code'], [MOD + (isMac ? '⇧K' : 'Shift+K'), 'Link'], ['[[', 'Link to a page'], ['@', 'Mention a person, a date or a reminder'], [MOD + (isMac ? '⇧M' : 'Shift+M'), 'Comment on the selection'], [MOD + (isMac ? '⇧S' : 'Shift+S'), 'Strikethrough'], [MOD + (isMac ? '⇧H' : 'Shift+H'), 'Highlight'],
   [MOD + (isMac ? '↵' : 'Enter'), 'Toggle to-do'], ['Tab / ' + (isMac ? '⇧Tab' : 'Shift+Tab'), 'Indent / outdent'],
   [MOD + (isMac ? '⇧↑ / ⌘⇧↓' : 'Shift+↑ / ↓'), 'Table: insert a row above / below'], [isMac ? '⇧F10' : 'Shift+F10', 'Table menu (or right-click a cell)'],
   ['Esc', 'Leave code block'], [MOD + 'S', 'Save now'],
 ];
 const NAV_KEYS = [
-  [MOD + 'P', 'Jump to a note'], [MOD + (isMac ? '⇧F' : 'Shift+F'), 'Search all notes'], [MOD + '.', 'Hide or show the sidebar'],
+  [MOD + 'P', 'Jump to a note'], [MOD + 'K', 'Search all notes'], [MOD + '.', 'Hide or show the sidebar'],
 ];
 function helpPop(anchor) {
   if (pop && pop.anchor === anchor) return closePop();
@@ -2583,11 +2583,11 @@ function openSearch(q) { searchMod().then(m => S.started && m.open(NAV, q), e =>
 // Safari sends the key that ends an input method (Enter on a Japanese word) after it has ended, told only by its
 // key code: not ours to act on. Android has that code on every key, as 'Unidentified'.
 window.addEventListener('keydown', e => { if (e.keyCode === 229 && !e.isComposing && e.key !== 'Unidentified') e.stopImmediatePropagation(); }, true);
-// ⌘P / ⌘O and ⌘⇧F, also from inside the editor (capture: before anything else sees them).
+// ⌘P / ⌘O and ⌘K (upstream: ⌘⇧F; a link is ⌘⇧K here), also from inside the editor (capture: before anything else sees them).
 window.addEventListener('keydown', e => {
   if (!S.started || e.altKey || !(isMac ? e.metaKey : e.ctrlKey)) return;
   const k = e.key.toLowerCase();
-  const sw = !e.shiftKey && (k === 'p' || k === 'o'), sx = e.shiftKey && k === 'f';
+  const sw = !e.shiftKey && (k === 'p' || k === 'o'), sx = !e.shiftKey && k === 'k';
   if (!sw && !sx) return;
   // another dialog (share, confirm) keeps the keyboard
   if ([...document.querySelectorAll('dialog[open]')].some(d => !d.matches('.sw, .sx'))) return;

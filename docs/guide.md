@@ -20,7 +20,7 @@ A page is made of blocks. Type `/` to pick one from a menu, or use a [Markdown s
 
 **Formatting.** Text can be **bold**, *italic*, ~~struck through~~, `code`, coloured or highlighted, from the bar over selected text (⌘⇧H highlights). Colours and highlights are written as Obsidian reads them: `==text==` and `<span style="color: …">`.
 
-**Links.** Link to a page with `[[` or ⌘K. Renaming or moving a page rewrites every link to it.
+**Links.** Link to a page with `[[` or ⌘⇧K. Renaming or moving a page rewrites every link to it.
 
 **Saving** is automatic. If someone else changed the page since you opened it, you're asked instead of silently overwriting their work.
 
@@ -44,7 +44,7 @@ Type `/` to pick a block type from a menu, or type these at the start of a line:
 
 Inside a line, `**bold**`, `*italic*`, `` `code` ``, `~~struck~~`, `==highlighted==` and `[text](https://…)` turn into formatting as you finish typing them. ⌘/Ctrl+Z right after brings the symbols back.
 
-Keys: **Tab** / **Shift+Tab** indent and outdent. **⌘/Ctrl+B / I / E / K** make text bold, italic, inline code or a link; **⌘/Ctrl+Shift+S** strikes it through. **⌘/Ctrl+Enter** ticks a checkbox. **⌘/Ctrl+Z** undoes and **⌘/Ctrl+Shift+Z** redoes. **⌘/Ctrl+S** saves now. **⌘/Ctrl+P** opens the quick switcher and **⌘/Ctrl+Shift+F** search. In a table, **⌘/Ctrl+Shift+↑/↓** insert a row. **⌘/Ctrl+.** hides the sidebar and shows it again; drag its edge to make it wider or narrower (double-click for the usual width). Press `?` in the app for the full list. Burrow is light or dark as your system is; **Settings → Profile → Appearance** picks one for the device. On a phone, a toolbar above the keyboard has indent, outdent, to-do, the block menu, link, undo, redo and Done.
+Keys: **Tab** / **Shift+Tab** indent and outdent. **⌘/Ctrl+B / I / E** make text bold, italic or inline code; **⌘/Ctrl+Shift+K** makes it a link and **⌘/Ctrl+Shift+S** strikes it through. **⌘/Ctrl+Enter** ticks a checkbox. **⌘/Ctrl+Z** undoes and **⌘/Ctrl+Shift+Z** redoes. **⌘/Ctrl+S** saves now. **⌘/Ctrl+P** opens the quick switcher and **⌘/Ctrl+Shift+F** search. In a table, **⌘/Ctrl+Shift+↑/↓** insert a row. **⌘/Ctrl+.** hides the sidebar and shows it again; drag its edge to make it wider or narrower (double-click for the usual width). Press `?` in the app for the full list. Burrow is light or dark as your system is; **Settings → Profile → Appearance** picks one for the device. On a phone, a toolbar above the keyboard has indent, outdent, to-do, the block menu, link, undo, redo and Done.
 
 ### Synced blocks
 
@@ -162,7 +162,7 @@ Type **@** in a page to mention a person (`@sam`; `@owner` is always the owner),
 
 **⌘P** (or **⌘O**) opens the quick switcher: type a few letters of a page, file or folder (they don't have to be next to each other) and press Enter. With nothing typed it lists recent pages; **Shift+Enter** creates a page with the name you typed.
 
-**⌘⇧F** (or **Search** in the sidebar) searches every note: titles first, then headings, properties and text, with each match highlighted and a click opening the page at that spot. Accents don't matter. The query takes:
+**⌘K** (or **Search** in the sidebar) searches every note: titles first, then headings, properties and text, with each match highlighted and a click opening the page at that spot. Accents don't matter. The query takes:
 
 - `"exact phrase"`, and `-word` to leave notes out
 - `in:Folder` or `in:"Folder name"` for a folder and its subfolders

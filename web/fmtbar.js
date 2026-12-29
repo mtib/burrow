@@ -61,7 +61,7 @@ export function attachFmtBar(editor) {
     btn(IC.u, `Underline (${keyName('U')})`, () => { key('u'); after() }),
     btn(IC.s, `Strikethrough (${keyName('S', true)})`, () => { key('s', true); after() }),
     btn(IC.code, `Code (${keyName('E')})`, () => { key('e'); after() }),
-    btn(IC.link, `Link (${keyName('K')})`, () => { hide(); key('k') }),
+    btn(IC.link, `Link (${keyName('K', true)})`, () => { hide(); key('k', true) }),
     h('span', 'fmtbar-sep'),
     colorBtn)
   const cmSep = h('span', 'fmtbar-sep fmtbar-cmsep'), cmBtn = btn(IC.comment + '<span class="fmtbar-cmt">Comment</span>', `Comment (${keyName('M', true)})`, () => { hide(); editor.linkOpts.comment() }, ' fmtbar-comment')

@@ -17,6 +17,7 @@ This repository is public. No notes, host names, addresses or other deployment d
 | The look: black, JetBrains Mono, square corners, hairlines, one orange accent, always dark | `web/omarchy.css`, loaded last; `web/theme.js` (no light theme, so Settings has no theme choice); `MERMAID_OMARCHY` in `web/editor.js`; the fonts in `web/vendor/jbm-*` |
 | The name: "buwu" wherever people read "Burrow" | `src/buwu.rs`, applied by `build.rs` to the embedded web files and by the server to its messages |
 | The icon: a bunny with a uwu face | `web/icons/icon.svg` (then run `scripts/icons.mjs`), and the same drawing as `LOGO` in `web/dom.js` |
+| Ctrl+K (⌘K) opens search, instead of Ctrl+Shift+F; a link is Ctrl+Shift+K | the key handler and `KEYS` / `NAV_KEYS` in `web/app.js`, the link button in `web/fmtbar.js`, the hint in `web/switcher.js`, `docs/guide.md` |
 | No glyph separators such as " · " in the UI: commas, parentheses or separate lines | small edits in `web/*.js` |
 
 Keep the list short and this table current.

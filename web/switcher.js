@@ -203,7 +203,7 @@ export function open(ctx, query = '') {
       for (const r of rank(q, x.items, 60)) opts.push(entry(r.item, r.idx, r.on))
       const exact = x.items.some(i => i.kind === 'note' && i.title.toLowerCase() === q.toLowerCase() && i.parent === ctx.dir())
       if (canCreate && !exact) opts.push({ icon: I.plus, title: ['Create “', el('strong', { text: q }), '”'], side: ctx.dir() ? ['in ', ctx.dir()] : null, kbd: ctx.isMac ? '⇧↵' : 'Shift+↵', create: true, cls: 'act' })
-      opts.push({ icon: I.search, title: ['Search in all notes for “', el('strong', { text: q }), '”'], kbd: ctx.isMac ? '⌘⇧F' : 'Ctrl+Shift+F', search: true, cls: 'act' })
+      opts.push({ icon: I.search, title: ['Search in all notes for “', el('strong', { text: q }), '”'], kbd: ctx.isMac ? '⌘K' : 'Ctrl+K', search: true, cls: 'act' })
     }
     x.opts = opts
     x.rows = opts.map(row)
