@@ -389,7 +389,7 @@ test('Claude can trash a page it made, and no other', async () => {
   await no('Bin/Edited.md')
 })
 
-/** search_notes sent with these headers: its content. node:http, since fetch can't set Host */
+// node:http, since fetch can't set Host
 async function found(token, args, headers = {}, params = {}) {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_notes', arguments: args, ...params } })
   const text = await new Promise((ok, no) => http.request(url + '/mcp', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', ...headers } }, async r => {

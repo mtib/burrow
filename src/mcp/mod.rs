@@ -44,8 +44,7 @@ type St = State<Arc<AppState>>;
 const FILE: &str = ".burrow/mcp.json";
 pub const MODERN: &str = "2026-07-28";
 const LEGACY: [&str; 3] = ["2025-11-25", "2025-06-18", "2025-03-26"];
-/// The first version with `resource_link` in a tool's answer.
-const LINKS_SINCE: &str = "2025-06-18";
+const RESOURCE_LINK_SINCE: &str = "2025-06-18";
 const TOKEN_PREFIX: &str = "burrow_";
 const MAX_PER_ACCOUNT: usize = 20;
 const MAX_NAME: usize = 60;
@@ -231,8 +230,8 @@ pub async fn post(State(st): St, headers: HeaderMap, body: Bytes) -> Response {
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or("").to_string();
             let args = params.get("arguments").and_then(Value::as_object).cloned().unwrap_or_default();
-            // no version header means 2025-03-26, says the protocol
-            let links = modern || hdr_v.as_deref().is_some_and(|v| v >= LINKS_SINCE);
+            // no version header means 2025-03-26
+            let links = modern || hdr_v.as_deref().is_some_and(|v| v >= RESOURCE_LINK_SINCE);
             let (st2, c2) = (st.clone(), conn.clone());
             match tokio::task::spawn_blocking(move || call(&st2, &c2, &name, &args)).await {
                 Ok(Ok(o)) => {

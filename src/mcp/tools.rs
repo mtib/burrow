@@ -444,7 +444,6 @@ pub(super) struct Out {
     pub(super) error: bool,
     /// An image to show with the text: (mime type, standard base64).
     pub(super) image: Option<(String, String)>,
-    /// `resource_link`s to the pages it found, for clients that know them.
     pub(super) links: Vec<Value>,
 }
 
@@ -791,7 +790,6 @@ pub(super) fn call(st: &AppState, c: &Conn, name: &str, a: &Map<String, Value>) 
     })
 }
 
-/// A page found by `search`, as an MCP `resource_link` to its address in Burrow (`at`: "http://host:port").
 fn page_link(at: &str, h: &crate::search::Hit) -> Value {
     let mut l = json!({
         "type": "resource_link",
@@ -825,8 +823,8 @@ pub(super) fn search(st: &AppState, scope: &Scope, at: &str, q: &str, limit: usi
         s.push_str(&format!("\n({} more not shown: narrow the search, or raise limit.)\n", r.total - r.results.len()));
     }
     let mut o = ok(s);
-    // a request without a usable Host leaves only "http://"
-    if !at.ends_with("://") {
+    let has_host = !at.ends_with("://");
+    if has_host {
         o.links = r.results.iter().map(|h| page_link(at, h)).collect();
     }
     o
