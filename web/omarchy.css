@@ -20,7 +20,7 @@ html:root {
   --fg: #e8e8e8;
   --heading: #f2f2f2;
   --muted: #8a8a92;
-  --faint: #77777e;
+  --faint: #7e7e86;
   --ghost: #4a4a50;
   --invert: #e4e4e4;
   --accent: #ff5a36;
@@ -41,7 +41,7 @@ html:root {
   /* callouts: a severity ramp, not a hue each */
   --co-note: #8a8a92; --co-tip: #c9c9cd; --co-important: #f2f2f2; --co-warning: #ff9a80; --co-caution: #ff5a36;
   /* code: told apart by weight and grey */
-  --hl-kw: #f2f2f2; --hl-str: #c9c9cd; --hl-num: #c9c9cd; --hl-com: #77777e; --hl-fn: #e8e8e8; --hl-type: #f2f2f2;
+  --hl-kw: #f2f2f2; --hl-str: #c9c9cd; --hl-num: #c9c9cd; --hl-com: #7e7e86; --hl-fn: #e8e8e8; --hl-type: #f2f2f2;
   --hl-op: #8a8a92; --hl-punct: #8a8a92; --hl-var: #e8e8e8; --hl-meta: #8a8a92; --hl-add: #f2f2f2; --hl-del: #ff5a36;
   --code-line: #1d1d20;
   /* the cells a formula refers to have to be told apart */
@@ -56,7 +56,7 @@ html:root {
   & body { font-size: 14px; }
   & ::selection { background: rgba(255, 90, 54, .3); }
   & :focus-visible { outline-color: var(--accent); }
-  & ::placeholder { color: var(--ghost); }
+  & ::placeholder { color: var(--faint); }
   & dialog::backdrop, & .scrim, & .sheet-scrim { background: rgba(0, 0, 0, .72); }
   & .logo rect { rx: 0; }
   & :is(.toast-spin, .bw-spin) { border-radius: 50% !important; }
@@ -66,29 +66,34 @@ html:root {
   & :is(.row, .side-btn, .side-split button, .menu-item, .icon-btn, .more, .crumb-dir, .day-step, .day-today, .search-side, .kbar-btn,
       .mv-opt, .bv-tab, .bv-tab-more, .bv-tab-add, .bv-more, .bv-mi, .bv-opt-more, .bv-pop-back, .bv-cal-day, .bv-cal-nav, .bv-cal-btn, .bv-fold,
       .set-tab, .fmtbar-btn, .bw-code-head button, .bw-emb-btn, .bw-upl-x, .bw-chip-add, .bw-chip-x, .bw-prop-del, .bw-prop-urledit, .bw-prop-add,
-      .bw-props-head, .bw-tmenu-btn, .bw-tadd:not(.bw-tins), .bw-handle, .bw-fmt-d, .bw-fmt-back, .bw-fmt-ok, .hp-more, .hp-seg button, .hp-item, .lk-btn, .cm-tool, .cm-toggle, .ib-link, .ib-row, .tr-row):hover:not(:disabled, .hint, .sel),
-  & :is(.icon-btn, .more, .side-split button, .crumb-dir, .fmtbar-btn, .bw-handle).pressed,
-  & :is(.icon-btn, .more, .crumb-dir, .bv-tab-more, .bv-tab-add, .bv-more, .bw-code-lang, .bw-emb-btn, .bw-tmenu-btn, .bv-btn)[aria-expanded=true],
+      .bw-props-head, .bw-tmenu-btn, .bw-tadd:not(.bw-tins), .bw-handle, .bw-fmt-d, .bw-fmt-back, .bw-fmt-ok, .hp-more, .hp-seg button, .hp-item, .lk-btn, .cm-tool, .cm-toggle, .ib-link, .ib-row, .tr-row, .tr-frow.note,
+      .bv-row-more, .bv-total, .bv-chip-x, .bv-pill-x, .bv-fchip-x, .sx-chip-x, .sx-fbtn, .bw-sync-btn, button.bw-prop-ic, .bw-prop-grip, .bw-tog, .bw-fx-col, .bw-fx-row, .mn-btn, .hp-skip, .ap-pick, .ap-confirm):hover:not(:disabled, .hint, .sel),
+  & :is(.icon-btn, .more, .side-split button, .crumb-dir, .fmtbar-btn, .bw-handle, .sx-fbtn).pressed,
+  & :is(.icon-btn, .more, .crumb-dir, .bv-tab-more, .bv-tab-add, .bv-more, .bv-row-more, button.bw-prop-ic, .bw-code-lang, .bw-emb-btn, .bw-tmenu-btn, .bv-btn:not(.bv-new))[aria-expanded=true],
   & :is(.row, .side-btn).active,
   & :is(.menu-item, .bv-mi):is(:focus-visible, .open, .bw-active),
   & :is(.bw-tmenu, .bw-fmt-menu, .bw-lang-list) .bw-active,
   & :is(.mv-opt, .bv-opt).is-act,
   & .bw-fx-ac-i:is(.bw-on, :hover),
-  & :is(.bv-tab, .bv-tab-more, .set-tab, .sx-item, .sw-item, .hp-item, .slash-item, .lk-row, .lk-rm, .menu-item.dd-item, .ap-opt)[aria-selected=true],
+  & :is(.bv-tab, .bv-tab-more, .set-tab, .sx-item, .sw-item, .hp-item, .slash-item, .lk-row, .lk-rm, .menu-item.dd-item, .sx-pick-item, .ap-opt)[aria-selected=true],
   & .bv-tab[aria-selected=true] + .bv-tab-more,
   & .hp-seg button[aria-pressed=true],
   & .bw-fmt-d[aria-checked=true],
   & .set-seg input:checked + span,
   & .bv-cal-sel {
-    --fg: #000000; --muted: #3a3a3f; --faint: #55555b; --heading: #000000; --accent: #000000; --danger: #000000;
-    --hover: #cfcfd2; --border: #a9a9b0; --line-strong: #a9a9b0; --accent-tint: #cfcfd2; --danger-tint: transparent; --hl: #000000;
+    --fg: #000000; --muted: #3a3a3f; --faint: #55555b; --heading: #000000; --accent: #000000; --accent-fg: #e4e4e4; --danger: #000000;
+    --hover: #cfcfd2; --border: #a9a9b0; --line-strong: #a9a9b0; --accent-tint: #cfcfd2; --danger-tint: #e4e4e4; --hl: #000000;
     background-color: var(--invert); color: #000000; opacity: 1;
+    /* what has a box of its own in there gives up its dark fill, or it would be black on black */
+    & :is(.btn:not(:hover), .bv-pill, .badge, .bv-chip, .bw-chip, .bw-props-count) { background: transparent; border-color: #000000; color: #000000; }
+    & .btn:hover:not(:disabled) { background: #000000; border-color: #000000; color: var(--invert); }
+    & :is(.avatar, .ib-ic) { background: #000000; color: #ff5a36; }
   }
   & .row.sel { background-color: rgba(255, 90, 54, .28); }
   & .row.sel:hover { background-color: rgba(255, 90, 54, .38); }
-  & .tree:has(.row.sel) .row.active:not(.sel, :hover) { --fg: #e8e8e8; --muted: #8a8a92; background-color: transparent; color: var(--fg); }
+  & .tree:has(.row.sel) .row.active:not(.sel, :hover) { --fg: #e8e8e8; --muted: #8a8a92; --faint: #7e7e86; --accent: #ff5a36; background-color: transparent; color: var(--fg); }
   /* a small button inside an inverted row turns black again */
-  & :is(.row, .bv-opt, .menu-item) :is(.more, .bv-opt-more, .icon-btn):is(:hover, .pressed) { background-color: #000000; color: var(--invert); }
+  & :is(.row, .bv-opt, .menu-item, .tr-row, .ib-row, .hp-item) :is(.more, .bv-opt-more, .icon-btn):is(:hover, .pressed) { background-color: #000000; color: var(--invert); }
   & .row.lead[aria-expanded] .twisty:hover { background: transparent; color: var(--accent); }
   & .row.drop, & .tree.drop-root { background-color: var(--accent-tint); }
 
@@ -122,8 +127,8 @@ html:root {
   & .btn.is-shared { color: var(--accent); border-color: var(--line-strong); }
   & .btn.is-shared:hover { color: #000000; }
   & .btn.share-btn.is-locked:hover { background: transparent; color: var(--faint); border-color: var(--line-strong); }
-  & :is(.btn.primary, .btn.danger-solid, .bv-btn.bv-new) { background: var(--accent); border-color: var(--accent); color: #000000; }
-  & :is(.btn.primary, .btn.danger-solid, .bv-btn.bv-new):hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: #000000; }
+  & :is(.btn.primary, .btn.danger-solid, .bv-btn.bv-new, .bv-btn.bv-primary) { background: var(--accent); border-color: var(--accent); color: #000000; }
+  & :is(.btn.primary, .btn.danger-solid, .bv-btn.bv-new, .bv-btn.bv-primary):is(:hover, [aria-expanded=true]):not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: #000000; }
   & .bv-btn.bv-new-more { border-left-color: #000000; }
   & .banner .btn:not(.primary):hover { background: var(--invert); }
   & :is(input[type=text], input[type=password], input[type=search], input[type=url], select, .dd, .search-btn, .bv-pop-input, .bw-fmt-cur, .lk-in):not(.title, .sx-input, .sw-input, .bv-cellin, .bv-sel-input, .bw-chip-in, .bw-prop-key, .bw-prop-text, .bw-prop-date, .mv-find) {
@@ -162,21 +167,21 @@ html:root {
   & .badge { padding: 1px 6px; background: #000000; border: 1px solid var(--line-strong); }
   & .badge.edit { background: #000000; color: var(--fg); }
   & .avatar { background: var(--control); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line-strong); }
-  & .side-btn:is(.active, :hover) .avatar { background: #000000; color: #ff5a36; }
   & :is(.ib-ic, .ib-av) { background: var(--control); color: var(--accent); }
   & .cm-card.cm-on { box-shadow: none; }
   & .cm-input { background: var(--control); border-color: var(--line-strong); }
   & .cm-input:focus { border-color: var(--invert); box-shadow: none; }
   & .slash-item[aria-selected=true] .slash-icon { background: transparent; border-color: #000000; color: #000000; }
   & .toast { background: var(--invert); color: #000000; box-shadow: none; }
+  & .toast-act:hover { background: #000000; color: var(--invert); }
   & .toast.err { background: var(--accent); color: #000000; }
   & .sharebar svg { color: var(--muted); }
   & :is(.sh-ico, .lock-ico.open) { color: var(--muted); }
-  & .row.active :is(.sh-ico, .lock-ico) { color: #000000; }
+  & .row.active :is(.sh-ico, .lock-ico) { color: var(--fg); }
 
   /* ---------- search ---------- */
   & :is(.sx-chip, .bv-fchip) { background: var(--control); border: 1px solid var(--line-strong); color: var(--fg); }
-  & .sx mark { background: rgba(255, 90, 54, .3); color: inherit; }
+  & .sx mark { background: rgba(255, 90, 54, .3); color: var(--fg); }
   & :is(.sx-item, .sw-item)[aria-selected=true] mark { background: none; color: #000000; }
   & .sx-chip.code:hover { background: var(--invert); border-color: var(--invert); color: #000000; }
 
@@ -184,7 +189,6 @@ html:root {
   /* options are labels, not colours. The colours stay in the .base file. */
   & [class*="bv-c-"] { --bv-p-bg: var(--control); --bv-p-fg: var(--fg); }
   & .bv-pill { height: 20px; padding: 0 6px; font-size: 10.5px; letter-spacing: .06em; background: #000000; color: var(--fg); border: 1px solid var(--line-strong); line-height: 18px; }
-  & :is(.bv-opt.is-act, .bv-mi:hover) .bv-pill { background: transparent; border-color: #000000; color: #000000; }
   & :is(.bv-chip, .bw-chip, .bw-props-count) { background: var(--control); border: 1px solid var(--line-strong); }
   & .bv a.bv-chip-link { color: var(--fg); background: var(--control); }
   & .bv a:is(.bv-url, .bv-chip-link) { color: var(--fg); }
@@ -212,6 +216,7 @@ html:root {
   & :is(.bw-t, .bw-cell) strong { font-weight: 700; color: var(--heading); }
   & .bw-editor a:not(.bv a, .bw-emb a) { color: var(--fg); text-decoration-color: #77777e; }
   & .bw-editor a:not(.bv a, .bw-emb a):hover { background: var(--invert); color: #000000; text-decoration-color: transparent; }
+  & .bw-editor a:not(.bv a, .bw-emb a):hover * { background: transparent; color: #000000; }
   & .bw-quote .bw-t { border-left: 1px solid var(--muted); }
   & .bw-co { background: var(--panel); border-color: var(--border); }
   & .bw-co-head { letter-spacing: 0; }
@@ -224,6 +229,7 @@ html:root {
   & .bw-dashboard th, & .bw-has-dash .bw-table th.bw-cell { background: var(--panel); border-bottom: 1px solid var(--line-strong); }
   & .bw-dashboard tbody tr:hover td, & .bw-has-dash .bw-table tr:not(:first-child):hover td.bw-cell { background: var(--hover); }
 
+  @media (hover: none) { & .bv-table td .bv-row-more { opacity: 1; } }
   @media (max-width: 759px) { & .bv-card-body { padding: 10px 10px 12px; } }
   @media (hover: hover) {
     & :is(.row, .side-btn, .side-split button, .menu-item, .bv-mi, .crumbs, .search-btn, .bv-pp-name, .person-name) { font-size: 13px; }

@@ -29,6 +29,7 @@ Keep the list short and this table current.
 - **Write "Burrow" in the sources**, as upstream does; the build renames it. Only the capitalised word is display text. The lowercase `burrow` is in `.burrow/`, headers, cookies, tokens, page comments (`<!-- burrow:wide -->`), environment variables and `burrow-pair:` invites, and has to stay.
 - `'Burrow'` in a comparison is the name a server without an owner name sends to others, so `src/buwu.rs` leaves it alone.
 - Styles go in `web/omarchy.css`, inside its `@media screen { html:root { … } }`, which outranks upstream's rules. Printing keeps upstream's look.
+- **Hover, open and selected are an inverted block, and nothing in it may be black on black or white on white.** A new control that should invert goes in the big selector list in `omarchy.css`, which also turns the colour tokens round; a box inside it with its own background needs its own rule there. `tests/browser/hover.test.mjs` moves the mouse over everything and measures the contrast: give new menus and screens a step in it.
 
 ## Taking in an upstream release
 
