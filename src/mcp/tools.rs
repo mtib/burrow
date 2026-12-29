@@ -444,14 +444,16 @@ pub(super) struct Out {
     pub(super) error: bool,
     /// An image to show with the text: (mime type, standard base64).
     pub(super) image: Option<(String, String)>,
+    /// `resource_link`s to the pages it found, for clients that know them.
+    pub(super) links: Vec<Value>,
 }
 
 pub(super) fn ok(text: impl Into<String>) -> Out {
-    Out { text: text.into(), error: false, image: None }
+    Out { text: text.into(), error: false, image: None, links: Vec::new() }
 }
 
 pub(super) fn fail(text: impl Into<String>) -> Out {
-    Out { text: text.into(), error: true, image: None }
+    Out { text: text.into(), error: true, image: None, links: Vec::new() }
 }
 
 /// An `ApiError` as something the model can act on.
@@ -563,7 +565,7 @@ pub(super) fn call(st: &AppState, c: &Conn, name: &str, a: &Map<String, Value>) 
                 return Err("query is too long".into());
             }
             let limit = a.get("limit").and_then(Value::as_u64).unwrap_or(10).clamp(1, 30) as usize;
-            search(st, &scope, q, limit)
+            search(st, &scope, &c.at, q, limit)
         }
         "list_notes" => list_notes(st, &scope, arg(a, "folder").unwrap_or("")),
         "read_note" => {
@@ -789,7 +791,22 @@ pub(super) fn call(st: &AppState, c: &Conn, name: &str, a: &Map<String, Value>) 
     })
 }
 
-pub(super) fn search(st: &AppState, scope: &Scope, q: &str, limit: usize) -> Out {
+/// A page found by `search`, as an MCP `resource_link` to its address in Burrow (`at`: "http://host:port").
+fn page_link(at: &str, h: &crate::search::Hit) -> Value {
+    let mut l = json!({
+        "type": "resource_link",
+        "uri": format!("{at}/#/{}", crate::remote::enc_path(&h.path)),
+        "name": h.path,
+        "title": stem(&h.path),
+        "mimeType": "text/markdown"
+    });
+    if let Some(m) = h.matches.first() {
+        l["description"] = json!(m.text);
+    }
+    l
+}
+
+pub(super) fn search(st: &AppState, scope: &Scope, at: &str, q: &str, limit: usize) -> Out {
     let r = match crate::search::search(st, scope, q, limit) {
         Ok(r) => r,
         Err(e) => return explain(e, "the notes"),
@@ -807,7 +824,12 @@ pub(super) fn search(st: &AppState, scope: &Scope, q: &str, limit: usize) -> Out
     if r.truncated {
         s.push_str(&format!("\n({} more not shown: narrow the search, or raise limit.)\n", r.total - r.results.len()));
     }
-    ok(s)
+    let mut o = ok(s);
+    // a request without a usable Host leaves only "http://"
+    if !at.ends_with("://") {
+        o.links = r.results.iter().map(|h| page_link(at, h)).collect();
+    }
+    o
 }
 
 pub(super) fn list_notes(st: &AppState, scope: &Scope, folder: &str) -> Out {
