@@ -364,7 +364,7 @@ fn deliver(st: &AppState, to: &str, n: Notice) {
     };
     let title = match n.kind.as_str() {
         "backup" => "The backup failed".to_string(),
-        "reminder" => format!("Reminder · {page_title}"),
+        "reminder" => format!("Reminder: {page_title}"),
         "comment" => format!("{who} mentioned you in a comment on {page_title}"),
         "share" => format!("{who} shared {page_title} with you"),
         "claimed" => format!("{who} added {page_title} to their space"),

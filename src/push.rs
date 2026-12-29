@@ -31,8 +31,9 @@ use crate::notes::atomic_write;
 const FILE: &str = ".burrow/push.json";
 /// Subscriptions per account (a person's browsers and phones).
 const MAX_SUBS: usize = 20;
-/// Push services, by host suffix. A subscription anywhere else is refused.
-const SERVICES: &[&str] = &["fcm.googleapis.com", "android.googleapis.com", ".push.apple.com", ".push.services.mozilla.com", ".notify.windows.com"];
+/// Push services, by host suffix. A subscription anywhere else is refused. jmt17 is Google's staging server,
+/// which Chromium builds that aren't Google's own (such as a Linux distribution's) may be given.
+const SERVICES: &[&str] = &["fcm.googleapis.com", "android.googleapis.com", "jmt17.google.com", ".push.apple.com", ".push.services.mozilla.com", ".notify.windows.com"];
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 struct Store {
@@ -399,10 +400,11 @@ mod tests {
     #[test]
     fn only_push_services_are_reached() {
         assert!(endpoint_parts("https://fcm.googleapis.com/fcm/send/abc").is_some());
+        assert!(endpoint_parts("https://jmt17.google.com/fcm/send/abc").is_some());
         assert!(endpoint_parts("https://web.push.apple.com/QGx").is_some());
         assert!(endpoint_parts("https://updates.push.services.mozilla.com/wpush/v2/x").is_some());
         assert!(endpoint_parts("https://wns2-db5p.notify.windows.com/w/?token=x").is_some());
-        for bad in ["http://fcm.googleapis.com/x", "https://evil.example/fcm.googleapis.com", "https://fcm.googleapis.com.evil.example/x", "https://localhost/x", "https://fcm.googleapis.com:8443/x", "https://push.apple.com.example/x"] {
+        for bad in ["http://fcm.googleapis.com/x", "https://evil.example/fcm.googleapis.com", "https://fcm.googleapis.com.evil.example/x", "https://localhost/x", "https://google.com/x", "https://x.jmt17.google.com/x", "https://fcm.googleapis.com:8443/x", "https://push.apple.com.example/x"] {
             assert!(endpoint_parts(bad).is_none(), "{bad}");
         }
     }
