@@ -397,7 +397,7 @@ class TableMethods {
       at = { r: Math.min(at.r, t.rows.length - 1), c: Math.min(at.c, t.rows[0].length - 1) }
       const { r, c } = at, head = String(inlineToText(t.rows[0]?.[c] ?? '')).trim()
       const lab = h('div', 'bw-tm-head')
-      lab.append(h('b', null, 'Column ' + colName(c)), document.createTextNode((head ? ' · ' + head : '') + (r ? ', row ' + (r + 1) : ', header row')))
+      lab.append(h('b', null, 'Column ' + colName(c)), document.createTextNode((head ? ', ' + head : '') + (r ? ', row ' + (r + 1) : ', header row')))
       lab.title = lab.textContent
       menu.textContent = ''
       menu.append(lab)
@@ -429,7 +429,7 @@ class TableMethods {
       item({ label: 'Insert column right', icon: TM_IC.colRight, act: 'colRight' })
       item({ label: 'Move column left', icon: TM_IC.moveLeft, act: 'moveLeft', why: 'Already the first column' })
       item({ label: 'Move column right', icon: TM_IC.moveRight, act: 'moveRight', why: 'Already the last column' })
-      item({ label: 'Delete column ' + colName(c) + (head ? ' · ' + head : ''), icon: TM_IC.delCol, act: 'delCol', why: 'A table keeps at least one column. Use Delete table.' })
+      item({ label: 'Delete column ' + colName(c) + (head ? ', ' + head : ''), icon: TM_IC.delCol, act: 'delCol', why: 'A table keeps at least one column. Use Delete table.' })
       hr()
       const fmtName = !sp ? 'Auto' : sp.kind === 'num' ? 'Number' : sp.kind === 'pct' ? 'Percent' : sp.cur
       item({ label: 'Format', icon: TM_IC.format, sub: fmtName, cls: 'bw-tm-fmt', run: () => toFormat() })
@@ -670,7 +670,7 @@ class TableMethods {
         lab.append(bk)
       }
       const lt = h('span', 'bw-fmt-colt')
-      lt.append(h('b', null, 'Format'), document.createTextNode(' · Column ' + colName(c) + (head ? ' · ' + head : '')))
+      lt.append(h('b', null, 'Format'), document.createTextNode(', Column ' + colName(c) + (head ? ', ' + head : '')))
       lab.append(lt)
       lab.title = lt.textContent
       menu.append(lab)

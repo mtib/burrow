@@ -15,7 +15,7 @@ export function attachHandle(ed) {
   const root = ed.root
   const hd = document.createElement('button')
   hd.type = 'button'; hd.className = 'bw-handle'; hd.innerHTML = GRIP; hd.tabIndex = -1; hd.hidden = true
-  hd.title = 'Drag to move · click for options'; hd.setAttribute('aria-label', 'Block options'); hd.setAttribute('aria-haspopup', 'menu')
+  hd.title = 'Drag to move, click for options'; hd.setAttribute('aria-label', 'Block options'); hd.setAttribute('aria-haspopup', 'menu')
   document.body.append(hd)
   let cur = null, busy = false, menu = null, raf = 0
 

@@ -288,7 +288,7 @@ function codeLabel(b) {
   const l = b.lang || ''
   if (!l) return 'Plain text'
   if (l === 'mermaid') return 'Mermaid'
-  if (l === 'dashboard') return 'Dashboard' + (b.arg ? ' · ' + b.arg : '')
+  if (l === 'dashboard') return 'Dashboard' + (b.arg ? ', ' + b.arg : '')
   return HL?.langOf(l)?.label || l
 }
 const svg = d => svgIcon(d, { size: 14, stroke: 1.5 })
@@ -312,6 +312,11 @@ const texHighlight = src => String(src ?? '').replace(/(%[^\n]*)|(\\(?:[A-Za-z]+
 // ---- mermaid (lazy)
 let mermaidP = null, mermaidQ = Promise.resolve(), mermaidTheme = null, mSeq = 0
 const dark = () => window.burrowTheme.dark()
+// diagrams on screen in this fork's look; printed ones keep mermaid's light theme
+const MERMAID_OMARCHY = { theme: 'base', themeVariables: { darkMode: true, fontFamily: 'JBM, ui-monospace, monospace', fontSize: '13px',
+  background: '#000000', primaryColor: '#0b0b0c', primaryTextColor: '#e8e8e8', primaryBorderColor: '#55555b', secondaryColor: '#070708', tertiaryColor: '#070708',
+  secondaryTextColor: '#e8e8e8', tertiaryTextColor: '#e8e8e8', secondaryBorderColor: '#26262a', tertiaryBorderColor: '#26262a',
+  lineColor: '#8a8a92', textColor: '#e8e8e8', noteBkgColor: '#0b0b0c', noteTextColor: '#e8e8e8', noteBorderColor: '#55555b' } }
 function loadMermaid() {
   if (window.mermaid) return Promise.resolve(window.mermaid)
   return (mermaidP ||= new Promise((res, rej) => {
@@ -327,7 +332,7 @@ function renderMermaid(src, theme) {
   const job = async () => {
     let m
     try { m = await loadMermaid() } catch (e) { return errHtml(e.message) }
-    if (mermaidTheme !== theme) { m.initialize({ startOnLoad: false, securityLevel: 'strict', theme }); mermaidTheme = theme }
+    if (mermaidTheme !== theme) { m.initialize({ startOnLoad: false, securityLevel: 'strict', ...(theme === 'dark' ? MERMAID_OMARCHY : { theme }) }); mermaidTheme = theme }
     const id = 'bwm' + (++mSeq)
     try {
       if (!(await m.parse(src, { suppressErrors: true }))) {
@@ -745,7 +750,7 @@ export class Editor {
       try { files.renderSynced(host, { target: t, path: r.path, sub, readOnly: this.ro }) } catch (e) { console.error(e) }
       return
     }
-    const meta = type === 'missing' ? 'Not found' : [KIND_LABEL[type] || (extOf(r?.name || t) || 'file').toUpperCase(), fmtSize(r?.size)].filter(Boolean).join(' · ')
+    const meta = type === 'missing' ? 'Not found' : [KIND_LABEL[type] || (extOf(r?.name || t) || 'file').toUpperCase(), fmtSize(r?.size)].filter(Boolean).join(', ')
     if (r && type === 'note') x.bwOpen = () => d.embed === 'href' ? this.linkOpts.navigate?.(t) : this.linkOpts.navigateWiki?.(t)
     else if (r && (r.path || r.url) && files.open) x.bwOpen = () => files.open(r.path ?? r.url, r)
     this.embedCard(x, type, name, meta, type === 'pdf' && r ? r.url + (/^page=\d+$/.test(d.sub || '') ? '#' + d.sub : '') : null)
@@ -1837,7 +1842,7 @@ export class Editor {
       try { const now = new Date(); body = dashboardHtml(d.compute(evalMarkdown(this.markdown(), now), now, { skip })) }
       catch (e) { body = `<p class="bw-dash-msg bw-dash-err"><b>Dashboard error:</b> ${escapeHtml(`${e.name}: ${e.message}`)}</p>` }
       // the same result (typing elsewhere on the page): left as it is, with its scroll and selection
-      const html = `<div class="bw-dash-cap">${escapeHtml(d.title)} · calculated from this page</div>${body}`
+      const html = `<div class="bw-dash-cap">${escapeHtml(d.title)}, calculated from this page</div>${body}`
       if (el.bwHtml !== html) { el.innerHTML = html; el.bwHtml = html }
     }, () => { el.dataset.tok = tok; el.innerHTML = '<p class="bw-dash-msg bw-dash-err">Could not load this dashboard.</p>' })
   }

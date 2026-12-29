@@ -11,6 +11,9 @@ const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).m
   .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 
+const omarchy = fs.readFileSync(new URL('../web/omarchy.css', import.meta.url), 'utf8')
+themes.omarchy = tokens(omarchy.slice(0, omarchy.indexOf('/* ---------- everywhere')))
+
 for (const [name, t] of Object.entries(themes)) {
   test(`${name}: text on the page and the sidebar`, () => {
     for (const fg of ['fg', 'muted', 'faint', 'accent', 'danger']) for (const bg of ['bg', 'side-bg']) {

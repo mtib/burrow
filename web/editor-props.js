@@ -182,7 +182,7 @@ class PropsPanel {
     ic.title = TYPE_NAME[shown] || 'Text'
     if (!ro) {
       ic.type = 'button'
-      ic.title += ' · change type'
+      ic.title += ', change type'
       ic.dataset.part = 'type'
       ic.setAttribute('aria-haspopup', 'menu')
       ic.setAttribute('aria-label', 'Type of ' + p.key + ': ' + (TYPE_NAME[shown] || 'Text'))

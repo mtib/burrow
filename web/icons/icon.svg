@@ -13,9 +13,8 @@
       <stop offset="1" stop-color="#000" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <g id="bg"><rect width="1024" height="1024" fill="url(#burrow-bg)"/></g>
+  <g id="bg"><rect width="1024" height="1024" fill="#000"/></g>
   <g id="mark">
-    <path d="M336 748V556A176 176 0 0 1 688 556V748Z" fill="url(#burrow-hole)"/>
-    <path id="arch" d="M240 748V556A272 272 0 0 1 784 556V748A48 48 0 0 1 688 748V556A176 176 0 0 0 336 556V748A48 48 0 0 1 240 748Z" fill="#fdfcfa"/>
+    <path id="arch" d="M240 748V556A272 272 0 0 1 784 556V748A48 48 0 0 1 688 748V556A176 176 0 0 0 336 556V748A48 48 0 0 1 240 748Z" fill="#e8e8e8"/>
   </g>
 </svg>

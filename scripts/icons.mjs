@@ -41,9 +41,9 @@ const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1
 
 const full = svg(defs + bg + mark) // the master, flattened
 // Rounded square filling the canvas (favicons: nothing masks them).
-const rounded = svg(defs + '<clipPath id="c"><rect width="1024" height="1024" rx="230"/></clipPath><g clip-path="url(#c)">' + bg + mark + '</g>')
+const rounded = svg(defs + '<clipPath id="c"><rect width="1024" height="1024"/></clipPath><g clip-path="url(#c)">' + bg + mark + '</g>')
 // The macOS grid: an 824 square with 185 corners, centred. Desktop installs show "any" icons unmasked.
-const any = svg(defs + '<clipPath id="c"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath><g clip-path="url(#c)"><g transform="translate(100 100) scale(.8046875)">' + bg + mark + '</g></g>')
+const any = svg(defs + '<clipPath id="c"><rect x="100" y="100" width="824" height="824"/></clipPath><g clip-path="url(#c)"><g transform="translate(100 100) scale(.8046875)">' + bg + mark + '</g></g>')
 // Maskable: full bleed; the arch at 86% reaches 321 of the 410 px safe radius at 1024.
 const maskable = svg(defs + bg + '<g transform="translate(512 512) scale(.86) translate(-512 -512)">' + mark + '</g>')
 const pinned = svg(`<path d="${archD}"/>`)

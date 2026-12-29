@@ -334,7 +334,7 @@ function card(t, gone = false) {
   const c = el('div.cm-card' + (on ? '.cm-on' : '') + (t.resolved ? '.cm-done' : ''), { 'data-thread': t.id, tabindex: '-1',
     onclick: e => { if (e.target.closest('button, textarea, a')) return; if (C.active !== t.id) focusThread(t.id) } },
     el('div.cm-top', {}, quote(t.quote, gone), resolveBtn),
-    t.resolved && el('p.cm-resolved', { text: 'Resolved by ' + t.resolved.who + ' · ' + rel(t.resolved.at) }),
+    t.resolved && el('p.cm-resolved', { text: 'Resolved by ' + t.resolved.who + ', ' + rel(t.resolved.at) }),
     ...msgs)
   if (on) c.append(box('reply:' + t.id, t.resolved ? 'Reply to reopen…' : 'Reply…', '', async text => { await send({ op: 'reply', thread: t.id, text }) }))
   return c
@@ -342,7 +342,7 @@ function card(t, gone = false) {
 
 function message(t, m, i) {
   const { el, I } = C.ctx
-  const head = el('div.cm-mhead', {}, el('strong', { text: m.who }), el('time', { text: rel(m.at), title: when(m.at) + (m.edited ? ' · edited ' + when(m.edited) : ''), datetime: new Date(m.at).toISOString() }), m.edited && el('span.cm-edited', { text: 'edited' }))
+  const head = el('div.cm-mhead', {}, el('strong', { text: m.who }), el('time', { text: rel(m.at), title: when(m.at) + (m.edited ? ', edited ' + when(m.edited) : ''), datetime: new Date(m.at).toISOString() }), m.edited && el('span.cm-edited', { text: 'edited' }))
   const body = el('p.cm-text', { text: m.text })
   const msg = el('div.cm-msg', { 'data-msg': m.id }, head, body)
   if (m.mine || m.canDelete) {

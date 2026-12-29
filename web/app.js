@@ -48,7 +48,7 @@ function card(title, sub, ...body) {
   teardown();
   const c = el('div.card', {}, el('div.logo', { html: LOGO }), el('h1', { text: title }), sub && el('p.sub', { text: sub }), ...body);
   app.replaceChildren(el('main.screen', {}, c));
-  document.title = title + ' · Burrow';
+  document.title = title + ' (Burrow)';
   ensureToasts();
   return c;
 }
@@ -394,7 +394,7 @@ function buildShell() {
   if (!S.fileShare) swipeDrawer(U.shell, side, { open: () => U.shell.classList.add('side-open'), close: closeSide, isOpen: () => U.shell.classList.contains('side-open') });
 }
 
-// "Shared · Can edit": a person share says it for the open page's item. Never the name the owner gave them.
+// "Shared (Can edit)": a person share says it for the open page's item. Never the name the owner gave them.
 function setShareBar(path) {
   if (!U.shareBar) return;
   // an account's own notes aren't shared with it: the bar shows only on what others shared with you
@@ -404,7 +404,7 @@ function setShareBar(path) {
   // between accounts the sharer is named ("Shared by Maja"); a link never names anyone
   const from = account() ? fromAt(path) : '';
   fill(U.shareBar, el('span', { html: ed ? I.link : I.lock }), el('span', { text: from ? 'Shared by ' : 'Shared' }), from && el('strong.sb-from', { text: from }),
-    ed != null && el('span', { text: ' · ' }), ed != null && el('strong', { text: ed ? 'Can edit' : 'View only' }),
+    ed != null && el('strong', { text: ed ? '(Can edit)' : '(View only)' }),
     account() && iconBtn('close', 'Hide', () => { lsSet('nosharebar', true); setShareBar(path); toast('Hidden on all pages. You can show it again in Settings.'); }, '.sb-close'));
 }
 // A person share's items can change while it's open (the owner adds, removes or retunes them).
@@ -607,7 +607,7 @@ function renderTree() {
     el('span.twisty', { html: fold ? I.chev : '' }),
     el('span.ico', { html: nodeIcon(lead || n) }),
     el('span.name', { text: label(n.path, n.dir) }),
-    n.lock && el('span.lock-ico' + (n.lock === 'open' ? '.open' : ''), { title: n.lock === 'open' ? 'Locked with a password · open for now' : 'Locked with a password', 'aria-label': n.lock === 'open' ? 'Locked, open for now' : 'Locked', html: I.lock }),
+    n.lock && el('span.lock-ico' + (n.lock === 'open' ? '.open' : ''), { title: n.lock === 'open' ? 'Locked with a password, open for now' : 'Locked with a password', 'aria-label': n.lock === 'open' ? 'Locked, open for now' : 'Locked', html: I.lock }),
     // mixed access: the read items say so
     ((S.person && S.canEdit) || inRel(n.path) != null) && depth === 0 && !itemEdit(itemOf(n.path)) && el('span.ro-ico', { title: 'View only', 'aria-label': 'View only', html: I.noEdit }),
     account() && S.shared && S.shared.get(n.path) && el('span.sh-ico', { title: sharedText(S.shared.get(n.path)), 'aria-label': sharedText(S.shared.get(n.path)), html: S.shared.get(n.path).people.length ? I.people : I.link }),
@@ -652,7 +652,7 @@ function renderTree() {
     walk(favs, 0, true);
     for (const f of rfavs) {
       const name = isNotePath(f.path) ? stem(base(f.path)) : base(f.path), from = fromName(f.r.from);
-      const row = el('div.row.remote.remote-fav', { 'data-remote': f.id, 'data-rpath': f.path, role: 'treeitem', tabindex: '0', 'aria-label': name, title: name + ' · from ' + from },
+      const row = el('div.row.remote.remote-fav', { 'data-remote': f.id, 'data-rpath': f.path, role: 'treeitem', tabindex: '0', 'aria-label': name, title: name + ', from ' + from },
         el('span.twisty'), el('span.ico', { html: nodeIcon({ path: f.path, dir: false }) }), el('span.name', {}, name, el('span.row-from', { text: from })),
         el('button.more', { type: 'button', title: 'More actions', 'aria-label': 'More actions for ' + name, html: I.more }));
       add(row, 0);
@@ -670,7 +670,7 @@ function renderTree() {
       out.push(el('h3.side-sub', { text: k }));
       for (const r of list) {
         const name = r.name ? (r.kind === 'file' && isNotePath(r.name) ? stem(r.name) : r.name) : 'Shared with you';
-        const row = el('div.row.remote' + (r.kind === 'file' ? '' : '.dir'), { 'data-remote': r.id, role: 'treeitem', tabindex: '0', 'aria-label': name, title: name + ' · from ' + k },
+        const row = el('div.row.remote' + (r.kind === 'file' ? '' : '.dir'), { 'data-remote': r.id, role: 'treeitem', tabindex: '0', 'aria-label': name, title: name + ', from ' + k },
           el('span.twisty'), el('span.ico', { html: r.kind === 'file' ? I.page : r.kind === 'person' ? I.people : I.folder }), el('span.name', { text: name }),
           r.locked && el('span.lock-ico', { title: 'Needs its password', 'aria-label': 'Needs its password', html: I.lock }),
           el('button.more', { type: 'button', title: 'More actions', 'aria-label': 'More actions for ' + name, html: I.more }));
@@ -1387,7 +1387,7 @@ async function exportZip(path) {
   let info;
   try { info = await api('GET', '/api/export/zip?check=1&' + q); } catch (e) { return toastErr(e); }
   saveUrl('/api/export/zip?' + q, safeFileName(info.name, 'zip'));
-  toast(`Downloading “${info.name}.zip” · ${info.files} file${info.files === 1 ? '' : 's'} · ${fmtSize(info.bytes)}`);
+  toast(`Downloading “${info.name}.zip”, ${info.files} file${info.files === 1 ? '' : 's'}, ${fmtSize(info.bytes)}`);
 }
 function pageMenu(anchor) {
   if (!cur) return;
@@ -1632,7 +1632,7 @@ function updateHeader() {
   if (!cur.file && (document.activeElement !== U.title || U.title.dataset.path !== cur.path)) { setTitle(t); U.title.dataset.path = cur.path; }
   paintDaybar();
   if (saidPath !== cur.path) { if (saidPath) say(t); saidPath = cur.path; }
-  document.title = S.fileShare && (S.rootFile || !cur.file) ? t : t + ' · ' + (S.token ? shareTitle() : 'Burrow');
+  document.title = S.fileShare && (S.rootFile || !cur.file) ? t : t + ' (' + (S.token ? shareTitle() : 'Burrow') + ')';
   if (U.shareBtn) U.shareBtn.disabled = false;
   if (U.histBtn) U.histBtn.hidden = !!cur.file || !histAt(cur.path);
   if (U.pageBtn) U.pageBtn.hidden = false;
@@ -1726,7 +1726,7 @@ async function doSave() {
     else if (e.status === 403) { setStatus('Read only', 'err'); toastErr(e, 'You don’t have permission to edit this page.'); }
     else if (e.status === 423) {
       // its folder locked itself again (15 minutes idle) or was locked elsewhere: the password, then the save
-      setStatus('Locked · not saved', 'err');
+      setStatus('Locked, not saved', 'err');
       if (!S.unlocking) { S.unlocking = true; const ok = await askUnlock(lockedAt(e)); S.unlocking = false; if (ok && c === cur) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 0); } }
     }
     else if (e.status === 0 && offQueue(c.path, content, c.version)) {
@@ -1735,7 +1735,7 @@ async function doSave() {
       if (c.seq === seq) { c.dirty = false; setStatus('Saved offline'); }
       else { clearTimeout(saveTimer); saveTimer = setTimeout(save, 700); }
     }
-    else { offQueue(c.path, content, c.version); setStatus('Save failed · retrying', 'err'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 5000); }
+    else { offQueue(c.path, content, c.version); setStatus('Save failed, retrying', 'err'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 5000); }
   }
 }
 
@@ -1992,7 +1992,7 @@ const MAX_PREVIEW = 1024 * 1024;
 function renderViewer() {
   if (!cur || !cur.file) return;
   const f = fileInfo(cur.path), kind = fileKind(f.name, f.mime);
-  const meta = [typeLabel(f.name), fmtSize(f.size)].filter(Boolean).join(' · ');
+  const meta = [typeLabel(f.name), fmtSize(f.size)].filter(Boolean).join(', ');
   const dl = el('a.btn.small', { href: f.url, download: f.name }, el('span', { html: I.download }), 'Download');
   // a database (a base in a folder of its own name) opens like a page: its name as an editable title;
   // Source and Download are in the page's ⋯ menu
@@ -2089,7 +2089,7 @@ function fileCard(f, msg) {
     el('span.fv-card-ico', { html: I[KIND_ICON[fileKind(f.name, f.mime)]] }),
     el('p.fv-card-name', { text: f.name }),
     el('p.muted', { text: msg }),
-    el('a.btn.primary', { href: f.url, download: f.name }, el('span', { html: I.download }), 'Download' + (f.size != null ? ' · ' + fmtSize(f.size) : '')));
+    el('a.btn.primary', { href: f.url, download: f.name }, el('span', { html: I.download }), 'Download' + (f.size != null ? ', ' + fmtSize(f.size) : '')));
 }
 
 // ---------- uploads ----------
@@ -2140,10 +2140,10 @@ async function uploadFiles(files, dir) {
   const p = progressToast(), done = [], total = files.reduce((a, f) => a + (f.size || 0), 0) || 1;
   let sent = 0;
   for (const [i, f] of files.entries()) {
-    const label = files.length > 1 ? `Uploading ${i + 1} of ${files.length} · ${f.name}` : `Uploading “${f.name}”`;
+    const label = files.length > 1 ? `Uploading ${i + 1} of ${files.length}, ${f.name}` : `Uploading “${f.name}”`;
     p.set(label, sent / total);
     try {
-      done.push(await uploadRaw(f, dir, frac => p.set(label + ' · ' + Math.round(frac * 100) + '%', (sent + frac * f.size) / total)));
+      done.push(await uploadRaw(f, dir, frac => p.set(label + ', ' + Math.round(frac * 100) + '%', (sent + frac * f.size) / total)));
     } catch (e) {
       if (e.status !== 401) toast(e.message, 'err');
       if (e.status === 401 || e.status === 403) break;
@@ -2430,7 +2430,7 @@ function trashCrumbs(cs) {
     i < cs.length - 1 && c.hash
       ? el('a.crumb.back', { href: c.hash, text: c.text, onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); trashM && trashM.go(c.hash); } })
       : el('span.crumb' + (i === cs.length - 1 ? '.last' : ''), { text: c.text })]));
-  document.title = cs[cs.length - 1].text + (cs.length > 1 ? ' · Trash' : '') + ' · Burrow';
+  document.title = cs[cs.length - 1].text + (cs.length > 1 ? ', Trash' : '') + ' (Burrow)';
 }
 // Show a restored folder in the sidebar.
 function revealFolder(path) {
@@ -2491,7 +2491,7 @@ async function openSettings(tab, fromRoute) {
   if (U.pageBtn) U.pageBtn.hidden = true;
   setShareBar(null);
   fill(U.crumbs, el('span.crumb.last', { text: 'Settings' }));
-  document.title = 'Settings · Burrow';
+  document.title = 'Settings (Burrow)';
   S.inSettings = true; U.settings.hidden = false;
   U.acctBtn.classList.add('active'); U.acctBtn.setAttribute('aria-current', 'page');
   markActive(); closeSide();
@@ -2511,7 +2511,7 @@ function setAcct() {
   if (!U.acctBtn) return;
   const n = displayName(S.me);
   fill(U.acctBtn, avatar(S.me && (S.me.name || S.me.username)), el('span.acct-name', { text: n }), el('span.acct-ico', { html: I.sliders }));
-  U.acctBtn.setAttribute('aria-label', n + ' · Settings');
+  U.acctBtn.setAttribute('aria-label', n + ', Settings');
 }
 const SET_CTX = {
   shareBar: { on: () => !lsGet('nosharebar', false), set: v => lsSet('nosharebar', !v) },

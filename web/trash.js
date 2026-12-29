@@ -188,7 +188,7 @@ function summary() {
     const m = x.list.filter(it => match(it, q)).length
     return `${m} of ${itemsText(n)}`
   }
-  return itemsText(n) + ' · ' + x.ctx.fmtSize(x.list.reduce((a, it) => a + (it.size || 0), 0))
+  return itemsText(n) + ', ' + x.ctx.fmtSize(x.list.reduce((a, it) => a + (it.size || 0), 0))
 }
 
 function draw() {
@@ -234,7 +234,7 @@ function icon(it) {
 function row(it, el, I) {
   const x = T, name = display(it), when = hm(it.deleted_at), from = folderOf(it)
   const by = byText(it)
-  const size = x.ctx.fmtSize(it.size || 0) + (it.is_dir ? ' · ' + itemsText(it.items || 0) : '')
+  const size = x.ctx.fmtSize(it.size || 0) + (it.is_dir ? ', ' + itemsText(it.items || 0) : '')
   const left = leftText(daysLeft(it, x.days))
   const aria = [name, it.is_dir ? 'folder' : isNote(it.name) ? 'page' : 'file', it.legacy ? 'original location unknown' : 'from ' + from,
     'deleted ' + dayName(it.deleted_at) + ' ' + when, by, size, left].filter(Boolean).join(', ')
@@ -246,7 +246,7 @@ function row(it, el, I) {
         el('span.tr-from' + (it.legacy ? '.unknown' : ''), { text: from, title: it.legacy ? UNKNOWN_TIP : from }),
         by && el('span', { text: by }),
         left && el('span.tr-left' + (daysLeft(it, x.days) <= 3 ? '.soon' : ''), { text: left })),
-      el('span.tr-mwhen', { text: when + ' · ' + size })),
+      el('span.tr-mwhen', { text: when + ', ' + size })),
     el('span.tr-when', {}, el('span.tr-time', { text: when }), el('span.tr-size', { text: size })),
     el('span.tr-acts', {},
       el('button.btn.small.tr-restore', { type: 'button', text: 'Restore', 'data-act': 'restore', tabindex: '-1', 'aria-label': 'Restore ' + name }),
@@ -399,7 +399,7 @@ async function preview(it, inner) {
   }
   const left = leftText(daysLeft(it, x.days))
   const meta = [`Deleted ${dayName(it.deleted_at).replace(/^(Today|Yesterday)$/, s => s.toLowerCase())} at ${hm(it.deleted_at)}`,
-    byText(it), it.legacy ? 'original location unknown' : 'from ' + folderOf(it), left].filter(Boolean).join(' · ')
+    byText(it), it.legacy ? 'original location unknown' : 'from ' + folderOf(it), left].filter(Boolean).join(', ')
   const head = el('header.tr-phead', {}, backBtn,
     el('span.tr-pico.k-' + (inner ? 'note' : kindOf(it)), { html: inner ? I.page : icon(it) }),
     el('div.tr-ptitles', {}, inner && el('p.tr-pcrumbs', { text: [name, ...parentOf(inner).split('/').filter(Boolean)].join(' / ') }), el('h1.tr-pname', { text: title, title }), el('p.tr-pmeta', { text: meta, title: it.legacy ? UNKNOWN_TIP : null })),
@@ -425,7 +425,7 @@ async function preview(it, inner) {
     body.replaceChildren(el('div.tr-card', {},
       el('span.tr-card-ico.k-' + kindOf(it), { html: I[KIND_ICON[k]] }),
       el('p.tr-card-name', { text: it.name }),
-      el('p.muted', { text: [typeLabel(it.name), fmtSize(it.size)].filter(Boolean).join(' · ') }),
+      el('p.muted', { text: [typeLabel(it.name), fmtSize(it.size)].filter(Boolean).join(', ') }),
       el('p.muted', { text: 'Files in the trash can’t be opened. Restore it to view or download it.' })))
     return
   }

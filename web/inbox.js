@@ -97,7 +97,7 @@ function draw(items) {
       el('span.ib-body', {},
         el('span.ib-line', {}, ...line),
         n.text && el('span.ib-text', { text: pretty(n.text) }),
-        el('span.ib-meta', {}, n.kind === 'reminder' && n.when ? whenLabel(n.when) + ' · ' : '', el('time', { text: rel(n.at, true), datetime: new Date(n.at).toISOString(), title: new Date(n.at).toLocaleString() }))),
+        el('span.ib-meta', {}, n.kind === 'reminder' && n.when ? whenLabel(n.when) + ', ' : '', el('time', { text: rel(n.at, true), datetime: new Date(n.at).toISOString(), title: new Date(n.at).toLocaleString() }))),
       !n.read && el('span.ib-dot', { 'aria-label': 'Unread' }))
     row.addEventListener('click', async () => {
       if (!n.read) { n.read = true; ctx.api('POST', '/api/inbox', { op: 'read', id: n.id }).then(r => setUnread(r.unread || 0), () => {}) }

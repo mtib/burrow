@@ -162,7 +162,7 @@ export function open(ctx, query = '') {
     if (X !== x || !ps.length) return
     for (const p of ps) {
       const b = p.path.slice(p.path.lastIndexOf('/') + 1), note = !p.dir && /\.md$/i.test(p.path), title = note ? b.replace(/\.md$/i, '') : b
-      const where = p.parent ? p.from + ' · ' + p.parent : p.from
+      const where = p.parent ? p.from + ', ' + p.parent : p.from
       x.items.push({ node: { path: p.path, dir: p.dir }, title, parent: where, kind: p.dir ? 'dir' : note ? 'note' : 'file', path: where + '/' + title, remote: { id: p.id, path: p.path } })
     }
     if (input.value.trim()) draw()

@@ -255,7 +255,7 @@ async function render() {
   const items = collapse(d.rows).map(r => r.skip
     ? el('button.hp-skip', { type: 'button', text: 'Show ' + r.skip.length + ' unchanged ' + (r.skip.length === 1 ? 'line' : 'lines'), onclick: e => e.currentTarget.replaceWith(...r.skip.map(line)) })
     : line(r))
-  x.view.replaceChildren(el('p.hp-legend', {}, 'From this version to now: ', el('span.del', { text: 'removed since' }), ' · ', el('span.add', { text: 'added since' })), ...notes, el('div.hp-diff', {}, items))
+  x.view.replaceChildren(el('p.hp-legend', {}, 'From this version to now: ', el('span.del', { text: 'removed since' }), ', ', el('span.add', { text: 'added since' })), ...notes, el('div.hp-diff', {}, items))
 }
 
 function askRestore() {

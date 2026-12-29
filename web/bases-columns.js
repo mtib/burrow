@@ -322,7 +322,7 @@ export function columns(B) {
       const sel = (opts, cur) => { const x = h('select', 'bv-input'); for (const [val, text] of opts) { const op = h('option', null, text); op.value = val; if (val === cur) op.selected = true; x.append(op) } return x }
       const name = h('input', 'bv-input'); name.value = e.id ? e.id.slice(8) : e.name || ''; name.placeholder = 'Rollup'; name.autocomplete = 'off'
       const rel = sel(rels.map(r => [r.name, r.name + (r.database ? ' → ' + dbName(r.database) : '')]), e.ru?.relation ?? rels[0].name)
-      const prop = h('select', 'bv-input'), fn = sel(ROLLUPS.map(([k, n, w]) => [k, w ? n + ' · ' + w : n]), e.ru?.fn ?? 'sum')
+      const prop = h('select', 'bv-input'), fn = sel(ROLLUPS.map(([k, n, w]) => [k, w ? n + ', ' + w : n]), e.ru?.fn ?? 'sum')
       const fillProps = keep => {
         const r = rels.find(x => x.name === rel.value), keys = new Map()
         for (const n of relationRows(r?.database, B.notes)) for (const k of Object.keys(n.props)) keys.set(k, (keys.get(k) || 0) + 1)
@@ -377,7 +377,7 @@ export function columns(B) {
       const out = h('div', 'bv-fx-out'), help = h('details', 'bv-fx-help'), sum = h('summary', null, 'Functions and columns')
       help.append(sum,
         h('p', null, 'Start with = and name columns as they’re shown, in [brackets] when they have spaces: =[Due date] - TODAY(), =DAYS(End, Start), =IF(Done, "✓", "").'),
-        h('p', 'bv-fx-fns', SHEET_FUNCTIONS.join(' · ')),
+        h('p', 'bv-fx-fns', SHEET_FUNCTIONS.join(', ')),
         h('p', null, 'Columns: ' + cols.filter(c => !/^file\.(?!name)/.test(c.id)).map(c => c.label).join(', ')),
         h('p', null, 'Without =, it’s an Obsidian formula, saved as typed.'))
       // the formula, as saved: {expr, sheet} or {error}

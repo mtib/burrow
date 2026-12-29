@@ -101,7 +101,7 @@ function profile(ctx, panel) {
     const m = ctx.me()
     head.replaceChildren(ctx.avatar(m.name || m.username), el('div.set-who-t', {},
       el('strong', { text: ctx.displayName(m) }),
-      el('span', { text: [m.username && '@' + m.username, owner ? 'Owner' : 'Account'].filter(Boolean).join(' · ') })))
+      el('span', { text: [m.username && '@' + m.username, owner ? 'Owner' : 'Account'].filter(Boolean).join(', ') })))
   }
   drawHead()
   const dirty = () => name.value.trim() !== ctx.me().name || un.value.trim() !== ctx.me().username
@@ -192,8 +192,6 @@ function profile(ctx, panel) {
     el('div.set-sec', {}, el('h2.set-h2', { text: 'Appearance' }),
       el('div.set-card.set-rows', {},
         el('div.set-row', {},
-          el('div.set-row-t', {}, el('strong', { text: 'Theme' }), el('span', { text: 'For this device.' })), themePick(ctx)),
-        el('div.set-row', {},
           el('div.set-row-t', {}, el('strong', { id: 'set-bar-l', text: '“Shared by” bar' }), el('span', { id: 'set-bar-d', text: 'Says above a page who shared it with you, and whether you can edit it. For this device.' })), barSwitch(ctx)))),
     el('div.set-sec', {}, el('h2.set-h2', { text: 'Password' }), pwHost),
     el('div.set-sec', {}, el('h2.set-h2', { text: 'Session' }),
@@ -205,10 +203,6 @@ function barSwitch({ el, shareBar }) {
   const sw = el('button.set-switch', { type: 'button', role: 'switch', 'aria-checked': String(shareBar.on()), 'aria-labelledby': 'set-bar-l', 'aria-describedby': 'set-bar-d',
     onclick: () => { shareBar.set(!shareBar.on()); sw.setAttribute('aria-checked', String(shareBar.on())) } })
   return sw
-}
-function themePick({ el }) {
-  return el('div.set-seg', { role: 'radiogroup', 'aria-label': 'Theme' }, [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([v, text]) =>
-    el('label', {}, el('input', { type: 'radio', name: 'theme', value: v, checked: window.burrowTheme.get() === v, onchange: () => window.burrowTheme.set(v) }), el('span', { text }))))
 }
 const envSet = (s, key) => Array.isArray(s.env) && s.env.some(e => e && e.key === key && e.value != null && e.value !== '' && e.value !== false)
 
@@ -443,7 +437,7 @@ function claude(ctx, panel) {
         el('div.set-user-n', {}, el('span.person-name', { text: c.name })),
         el('div.set-user-meta', {},
           el('span.set-chip', { text: access(c.write) }),
-          el('span.set-when', { text: 'Added ' + ago(c.created) + ' · ' + (c.used ? 'Last used ' + ago(c.used) : 'Not used yet') }))),
+          el('span.set-when', { text: 'Added ' + ago(c.created) + ', ' + (c.used ? 'Last used ' + ago(c.used) : 'Not used yet') }))),
       more)
   }
 
@@ -788,7 +782,7 @@ function backups(ctx, panel) {
     card.replaceChildren(...[
       b.error && el('p.err.set-bk-err', { role: 'alert', text: 'The last backup failed. ' + b.error + ' Burrow tries again every hour.' }),
       el('dl.set-dl', {},
-        row('Last backup', b.last ? day(b.last.at) + ' at ' + new Date(b.last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + ' · ' + ctx.fmtSize(b.last.size) : 'None yet'),
+        row('Last backup', b.last ? day(b.last.at) + ' at ' + new Date(b.last.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) + ', ' + ctx.fmtSize(b.last.size) : 'None yet'),
         b.count > 1 && row('Kept', `${b.count} copies, the oldest from ${new Date(b.oldest).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`),
         row('Folder', el('code', { text: b.dir }))),
       el('div.set-actions', {}, el('button.btn', { type: 'button', disabled: b.running, text: b.running ? 'Backing up…' : 'Back up now', onclick: e => { e.currentTarget.disabled = true; load('POST') } })),

@@ -45,7 +45,7 @@ fn asset(name: &'static str, body: &'static [u8], ctype: &'static str, gzip: boo
     Asset { name, body: Bytes::from_static(body), ctype, gzip, etag: etag_of(body), gz }
 }
 
-static ASSETS: LazyLock<[Asset; 102]> = LazyLock::new(|| {
+static ASSETS: LazyLock<[Asset; 105]> = LazyLock::new(|| {
     [
         asset("app.js", include_bytes!("../web/app.js"), JS, false),
         asset("app.css", include_bytes!("../web/app.css"), CSS, false),
@@ -119,6 +119,10 @@ static ASSETS: LazyLock<[Asset; 102]> = LazyLock::new(|| {
         asset("inbox.js", include_bytes!("../web/inbox.js"), JS, false),
         asset("handle.js", include_bytes!("../web/handle.js"), JS, false),
         asset("picker.js", include_bytes!("../web/picker.js"), JS, false),
+        // This fork's look, on top of the styles above, and its font (JetBrains Mono, OFL).
+        asset("omarchy.css", include_bytes!("../web/omarchy.css"), CSS, false),
+        asset("jbm-400.woff2", include_bytes!("../web/vendor/jbm-400.woff2"), FONT, false),
+        asset("jbm-700.woff2", include_bytes!("../web/vendor/jbm-700.woff2"), FONT, false),
         // App icons, made from web/icons/icon.svg by scripts/icons.mjs.
         asset("favicon.svg", include_bytes!("../web/icons/favicon.svg"), SVG, false),
         asset("favicon-32.png", include_bytes!("../web/icons/favicon-32.png"), PNG, false),
@@ -179,7 +183,7 @@ fn shell_urls() -> Vec<String> {
     for a in ASSETS.iter() {
         let core = (a.ctype == JS || a.ctype == CSS) && !a.gzip;
         let icon = matches!(a.name, "favicon.svg" | "favicon-32.png" | "apple-touch-icon.png" | "icon-192.png");
-        if core || icon {
+        if core || icon || a.name.starts_with("jbm-") {
             v.push(format!("/assets/{}/{}", *VERSION, a.name));
         }
     }

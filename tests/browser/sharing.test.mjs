@@ -78,7 +78,7 @@ test('the bar saying who shared a page can be hidden, and brought back in Settin
   const bar = `document.querySelector('.sharebar').checkVisibility()`
   await app.go('Summer.md')
   await app.see(bar)
-  assert.match(await app.text('.sharebar'), /Shared by\s+Owner\s+·\s+View only/)
+  assert.match(await app.text('.sharebar'), /Shared by\s+Owner\s+\(View only\)/)
   await app.shot('sharebar')
   await app.click('.sb-close')
   await app.see('!' + bar)

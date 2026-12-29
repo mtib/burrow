@@ -67,10 +67,10 @@ const addedTip = s => (s.added_to ? (s.added_to.connected ? 'It opens only there
 const addedRow = s => s.added_to && el('div.link-added' + (s.added_to.connected ? '' : '.stuck'), { title: addedTip(s) },
   el('span.added', { text: s.added_to.connected ? addedText(s) : 'It was added to a Burrow that’s no longer connected, so it doesn’t open anywhere. Revoke it, and make a new link if you still want to share this.' }));
 
-// An account on a connected Burrow (share.to.peer): "@bo · Bo’s Burrow"; keyed apart from ours.
-const atOf = s => { const t = (s && s.to) || {}; return '@' + (t.username || '') + (t.peer ? ' · ' + (t.burrow || 'a Burrow that’s no longer connected') : ''); };
+// An account on a connected Burrow (share.to.peer): "@bo, Bo’s Burrow"; keyed apart from ours.
+const atOf = s => { const t = (s && s.to) || {}; return '@' + (t.username || '') + (t.peer ? ', ' + (t.burrow || 'a Burrow that’s no longer connected') : ''); };
 const keyOf = p => (p.remote ? p.username + '@' + p.remote.peer : p.username);
-const pAt = p => '@' + p.username + (p.remote ? ' · ' + p.remote.burrow : '');
+const pAt = p => '@' + p.username + (p.remote ? ', ' + p.remote.burrow : '');
 
 // An "anyone with the link" link (and today's links, from before people).
 function linkRow(s, refresh, withPath) {
@@ -230,7 +230,7 @@ function addPeople({ path, isDir, has, onDone }) {
     fill(confirmHost, el('div.ap-choose', { role: 'group', 'aria-label': 'Which ' + found[0].username + '?' },
       el('p.ap-choose-q', {}, el('span', { text: `More than one @${found[0].username}. Who do you mean?` }), iconBtn('close', 'Cancel', () => reset(true), '.person-x')),
       ...found.map(p => el('button.person.ap-pick', { type: 'button', onclick: () => confirm(p) },
-        avatar(p.name), el('div.person-main', {}, el('span.person-name', { text: p.name }), el('span.person-sub', { text: p.remote ? pAt(p) : pAt(p) + ' · on this Burrow' }))))));
+        avatar(p.name), el('div.person-main', {}, el('span.person-name', { text: p.name }), el('span.person-sub', { text: p.remote ? pAt(p) : pAt(p) + ', on this Burrow' }))))));
     form.hidden = true;
     setTimeout(() => confirmHost.querySelector('.ap-pick')?.focus());
   }
@@ -306,7 +306,7 @@ function shareDialog(path, isDir) {
     const n = sharesItems(s).length;
     const sub = !direct ? 'Through “' + itemName(it.path, true) + '”'
       : acct ? atOf(s)
-      : [s.invite ? 'Not accepted yet' : n + ' item' + (n === 1 ? '' : 's') + ' on their link', s.has_password && 'Password', s.expires_at && expiryText(s), addedText(s)].filter(Boolean).join(' · ');
+      : [s.invite ? 'Not accepted yet' : n + ' item' + (n === 1 ? '' : 's') + ' on their link', s.has_password && 'Password', s.expires_at && expiryText(s), addedText(s)].filter(Boolean).join(', ');
     return el('div.person' + (s.expires_at && s.expires_at * 1000 < Date.now() ? '.expired' : ''), {},
       avatar(name),
       el('div.person-main', {}, el('span.person-name', {}, el('span', { text: name }), !acct && el('span.person-kind', { text: s.invite ? 'Invited' : 'Link' })), el('span.person-sub', { text: sub })),
@@ -425,7 +425,7 @@ function accountCard(s, refresh, dlg) {
   return el('section.pcard', { 'aria-label': name },
     el('div.pc-head', {}, avatar(name),
       el('div.person-main', {}, el('span.person-name', { text: name }),
-        el('span.person-sub', { text: atOf(s) + ' · ' + n + ' item' + (n === 1 ? '' : 's') })),
+        el('span.person-sub', { text: atOf(s) + ', ' + n + ' item' + (n === 1 ? '' : 's') })),
       remove),
     shareItems(s, refresh, dlg, name));
 }
@@ -455,8 +455,8 @@ function personCard(s, refresh, dlg) {
   return el('section.pcard' + (expired ? '.expired' : ''), { 'aria-label': s.name },
     el('div.pc-head', {}, avatar(s.name),
       el('div.person-main', {}, nameEl,
-        el('span.person-sub', {}, s.invite && el('span.pc-invited', { text: 'Invited · not accepted yet · ' }), el('span', { text: permText(s.perm) + (s.invite ? '' : ' by default') }), el('span', { text: ' · ' + expiryText(s) }),
-          s.has_password && el('span.locked', { title: 'Password protected' }, ' · ', el('span', { html: I.lock }), 'Password'),
+        el('span.person-sub', {}, s.invite && el('span.pc-invited', { text: 'Invited, not accepted yet, ' }), el('span', { text: permText(s.perm) + (s.invite ? '' : ' by default') }), el('span', { text: ', ' + expiryText(s) }),
+          s.has_password && el('span.locked', { title: 'Password protected' }, ', ', el('span', { html: I.lock }), 'Password'),
           )),
       menuBtn),
     // used to make an account: the link opens nothing now, so no address to copy

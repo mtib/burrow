@@ -81,7 +81,7 @@ export function dragImage(e, n) {
 
 /** Pick a folder for `paths` (a search over the folders they may go to). */
 export function moveDialog(paths) {
-  const where = d => { const from = fromAt(d), up = parentOf(inRel(d) ?? d); return [up && up.split('/').join(' / '), from && 'from ' + from].filter(Boolean).join(' · ') }
+  const where = d => { const from = fromAt(d), up = parentOf(inRel(d) ?? d); return [up && up.split('/').join(' / '), from && 'from ' + from].filter(Boolean).join(', ') }
   const dirs = [...(S.home === '' ? [''] : []), ...[...S.nodes.values()].filter(n => n.dir && n.lock !== 'locked').map(n => n.path)].filter(d => app.canDrop(paths, d))
   const opts = dirs.map(d => ({ d, name: label(d, true), where: d && where(d), find: d.toLowerCase() }))
   const inp = el('input.mv-find', { type: 'text', placeholder: 'Search folders', 'aria-label': 'Search folders', autocomplete: 'off', spellcheck: 'false', role: 'combobox', 'aria-controls': 'mv-list', 'aria-expanded': 'true' })

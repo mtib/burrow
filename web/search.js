@@ -163,7 +163,7 @@ export function open(ctx, query) {
     if (res.length) {
       out.push(el('div.sx-count', { role: 'presentation' },
         el('span', { text: `${total} note${total === 1 ? '' : 's'}` }),
-        res.length < total && el('span.sx-faint', { text: ` · showing the best ${res.length}` })))
+        res.length < total && el('span.sx-faint', { text: `, showing the best ${res.length}` })))
     }
     for (const h of res) {
       const parent = h.path.includes('/') ? h.path.slice(0, h.path.lastIndexOf('/')) : ''
@@ -243,7 +243,7 @@ export function open(ctx, query) {
     list.querySelector('.sx-none')?.remove()
     for (const g of gs) {
       const res = Array.isArray(g.results) ? g.results : []
-      list.append(el('div.sx-count.sx-remote', { role: 'presentation' }, el('span', { text: 'From ' + (g.from || 'another Burrow') }), g.name && el('span.sx-faint', { text: ' · ' + g.name })))
+      list.append(el('div.sx-count.sx-remote', { role: 'presentation' }, el('span', { text: 'From ' + (g.from || 'another Burrow') }), g.name && el('span.sx-faint', { text: ', ' + g.name })))
       for (const h of res) {
         const parent = h.path.includes('/') ? h.path.slice(0, h.path.lastIndexOf('/')) : ''
         const title = h.title || h.path.slice(h.path.lastIndexOf('/') + 1).replace(/\.md$/i, '')

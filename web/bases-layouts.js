@@ -127,7 +127,7 @@ export function layouts(B) {
   function resizer(th, t, v, c) {
     const r = h('div', 'bv-rs')
     r.setAttribute('role', 'separator'); r.setAttribute('aria-orientation', 'vertical'); r.tabIndex = 0
-    r.setAttribute('aria-label', 'Resize ' + (c.label || c.id)); r.title = 'Drag to resize · double-click for automatic'
+    r.setAttribute('aria-label', 'Resize ' + (c.label || c.id)); r.title = 'Drag to resize, double-click for automatic'
     r.setAttribute('aria-valuemin', String(MIN_W))
     r.setAttribute('aria-valuenow', String(colWidth(v, c.id) || MIN_W))
     r.onfocus = () => r.setAttribute('aria-valuenow', String(Math.round(th.getBoundingClientRect().width)))
@@ -189,7 +189,7 @@ export function layouts(B) {
       const ty = isTitle(c.id) ? null : savedFx(c.id) ? 'formula' : c.kind === 'formula' ? (rollupOf(parsed.config, c.id) ? 'rollup' : 'formula') : c.kind === 'file' ? 'file' : c.field?.type
       if (ty && TYPE_IC[ty]) b.append(Object.assign(h('span', 'bv-th-ic'), { innerHTML: TYPE_IC[ty] }))
       b.append(h('span', 'bv-th-t', c.label || c.id))
-      b.title = (c.label || c.id) + (ty && TYPE_LABEL[ty] ? ' · ' + TYPE_LABEL[ty] : '')
+      b.title = (c.label || c.id) + (ty && TYPE_LABEL[ty] ? ', ' + TYPE_LABEL[ty] : '')
       if (s) { b.append(Object.assign(h('span', 'bv-sort'), { innerHTML: s === 'DESC' ? IC.down : IC.up })); th.setAttribute('aria-sort', s === 'DESC' ? 'descending' : 'ascending') }
       b.onclick = () => { if (!b.dataset.dragged) B.headMenu(b, v, c) }
       // a double-click goes straight to renaming the column

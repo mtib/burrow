@@ -62,3 +62,7 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
+
+## JetBrains Mono
+
+`web/vendor/jbm-400.woff2` and `web/vendor/jbm-700.woff2`: https://github.com/JetBrains/JetBrainsMono. SIL Open Font License 1.1; the full license text is in `web/vendor/JetBrainsMono-OFL.txt`.

@@ -1,5 +1,7 @@
 # Burrow
 
+> **This is a fork** of [panopticonism/burrow](https://github.com/panopticonism/burrow) with one difference: the look (black, monospace, square, one accent). The server, its API and the files on disk are the same as upstream, so the two can be swapped in place. The design is in `web/omarchy.css`, on the `omarchy` branch; `main` follows upstream. The screenshots below show the original.
+
 A self-hosted notes app that keeps your notes as plain Markdown files. It has a block editor, databases and sharing like Notion, works on an Obsidian vault, and runs from a single binary of about 10 MB.
 
 <picture>
