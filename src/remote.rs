@@ -350,7 +350,7 @@ pub fn notified(st: &AppState, peer: &Peer, token: &str, args: &Value) -> Result
 }
 
 /// A path for a URL hash: each segment percent-encoded as the app does (`encodeURIComponent`).
-fn enc_path(p: &str) -> String {
+pub(crate) fn enc_path(p: &str) -> String {
     p.split('/')
         .map(|s| s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect::<String>())
         .collect::<Vec<_>>()

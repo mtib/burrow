@@ -4,9 +4,11 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
+import http from 'node:http'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
+import { createInterface } from 'node:readline'
 import { computeUpdates, parseBase, runView, toNotes } from '../../web/bases.js'
 
 const ROOT = path.join(import.meta.dirname, '../..')
@@ -40,7 +42,7 @@ async function connect(me, body = {}) {
     return r.json()
   }
   const run = async (name, args) => { const r = await rpc('tools/call', { name, arguments: args }); return r.error ? { isError: true, text: r.error.message } : { ...r.result, text: r.result.content[0].text } }
-  return new Proxy({ rpc, fails: async (name, args) => { const r = await run(name, args); assert.ok(r.isError, `${name} should fail: ${r.text}`); return r.text } }, {
+  return new Proxy({ rpc, token, fails: async (name, args) => { const r = await run(name, args); assert.ok(r.isError, `${name} should fail: ${r.text}`); return r.text } }, {
     get: (o, name) => o[name] ?? (name === 'then' ? undefined : async (args = {}) => { const r = await run(name, args); assert.ok(!r.isError, `${name}: ${r.text}`); return r.text }),
   })
 }
@@ -385,4 +387,86 @@ test('Claude can trash a page it made, and no other', async () => {
   await claude.create_note({ path: 'Bin/Edited.md', content: 'mine' })
   put('Bin/Edited.md', 'mine, and the user’s\n')
   await no('Bin/Edited.md')
+})
+
+// node:http, since fetch can't set Host
+async function found(token, args, headers = {}, params = {}) {
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_notes', arguments: args, ...params } })
+  const text = await new Promise((ok, no) => http.request(url + '/mcp', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', ...headers } }, async r => {
+    let t = ''
+    for await (const c of r.setEncoding('utf8')) t += c
+    ok(t)
+  }).on('error', no).end(body))
+  const { result, error } = JSON.parse(text)
+  assert.ok(result && !result.isError, text)
+  return result.content
+}
+const NEWER = { 'mcp-protocol-version': '2025-06-18' }
+
+test('a search links to each page it finds, after the same text', async () => {
+  put('Finds/Plan for Q3 #2.md', 'intro\n\nthe quokka plan\nanother quokka\n')
+  put('Finds/Blåbær og grød/Ærø på 100% (ny).md', 'en quokka på øen\n')
+  put('Finds/Quokka.md', 'only its name\n')
+  const [text, ...links] = await found(claude.token, { query: 'quokka' }, NEWER)
+  assert.equal(text.type, 'text')
+  assert.equal(text.text, await claude.search_notes({ query: 'quokka' }))
+  assert.deepEqual(links.map(l => l.name), text.text.split('\n').filter(l => /^\S.*\.md$/.test(l)), 'in the order of the text')
+  const by = Object.fromEntries(links.map(l => [l.name, l]))
+  assert.deepEqual(by['Finds/Plan for Q3 #2.md'], { type: 'resource_link', uri: url + '/#/Finds/Plan%20for%20Q3%20%232.md', name: 'Finds/Plan for Q3 #2.md', title: 'Plan for Q3 #2', description: 'the quokka plan', mimeType: 'text/markdown' })
+  assert.equal(by['Finds/Blåbær og grød/Ærø på 100% (ny).md'].title, 'Ærø på 100% (ny)')
+  assert.ok(!('description' in by['Finds/Quokka.md']), 'found by its name only')
+  assert.equal(links.length, 3)
+  for (const l of links) assert.equal(l.uri, `${url}/#/${l.name.split('/').map(encodeURIComponent).join('/')}`, 'as encPath in web/paths.js')
+
+  const [few, ...one] = await found(claude.token, { query: 'quokka', limit: 1 }, NEWER)
+  assert.match(few.text, /2 more not shown/)
+  assert.deepEqual(one, links.slice(0, 1))
+  assert.equal((await found(claude.token, { query: 'nosuchwordanywhere' }, NEWER)).length, 1)
+})
+
+test('search links only for clients that know them, and only with an address to give', async () => {
+  put('Known/Numbat.md', 'a numbat\n')
+  const n = async (headers, params) => (await found(claude.token, { query: 'numbat' }, headers, params)).length - 1
+  assert.equal(await n({}), 0, 'no version named: 2025-03-26')
+  assert.equal(await n({ 'mcp-protocol-version': '2025-03-26' }), 0)
+  assert.equal(await n(NEWER), 1)
+  assert.equal(await n({ 'mcp-protocol-version': '2025-11-25' }), 1)
+  const v = '2026-07-28', _meta = { 'io.modelcontextprotocol/protocolVersion': v, 'io.modelcontextprotocol/clientCapabilities': {} }
+  assert.equal(await n({ 'mcp-protocol-version': v, 'mcp-method': 'tools/call', 'mcp-name': 'search_notes' }, { _meta }), 1)
+  assert.equal(await n({ ...NEWER, host: 'not/a host' }), 0)
+  const [, l] = await found(claude.token, { query: 'numbat' }, { ...NEWER, host: 'notes.example.com', 'x-forwarded-proto': 'https' })
+  assert.equal(l.uri, 'https://notes.example.com/#/Known/Numbat.md')
+})
+
+test('search links stay within what the connection may see', async () => {
+  const owner = await login({ password: 'owner-pass-1' })
+  put('Seen/Bilby.md', 'a bilby\n')
+  put('Shut/Hidden bilby.md', 'a bilby\n')
+  await owner('POST', '/api/lock', { path: 'Shut', password: 'shut-pass-1' })
+  const names = async token => (await found(token, { query: 'bilby' }, NEWER)).slice(1).map(l => l.name)
+  assert.deepEqual(await names(claude.token), ['Seen/Bilby.md'])
+  await owner('POST', '/api/users', { username: 'nils', name: 'Nils', password: 'nils-pass-1' })
+  const nils = await connect(await login({ username: 'nils', password: 'nils-pass-1' }))
+  assert.deepEqual(await names(nils.token), [])
+  await nils.create_note({ path: 'My notes/Own.md', content: 'my bilby' })
+  assert.deepEqual(await names(nils.token), ['My notes/Own.md'])
+})
+
+test('the Claude Desktop bridge passes search links on, by the version agreed', async () => {
+  put('Bridge/Potoroo ø.md', 'a potoroo\n')
+  const via = async version => {
+    const p = spawn(process.execPath, [path.join(ROOT, 'src/mcp/bridge.js')], { env: { PATH: process.env.PATH, BURROW_URL: url + '/mcp', BURROW_TOKEN: claude.token }, stdio: ['pipe', 'pipe', 'inherit'] })
+    try {
+      const lines = createInterface({ input: p.stdout })[Symbol.asyncIterator]()
+      const ask = async (id, method, params) => { p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); return JSON.parse((await lines.next()).value).result }
+      const hi = await ask(1, 'initialize', { protocolVersion: version, capabilities: {}, clientInfo: { name: 't', version: '1' } })
+      assert.equal(hi.protocolVersion, version)
+      return (await ask(2, 'tools/call', { name: 'search_notes', arguments: { query: 'potoroo' } })).content
+    } finally { p.kill() }
+  }
+  const old = await via('2025-03-26'), newer = await via('2025-06-18')
+  assert.deepEqual(old.map(c => c.type), ['text'])
+  assert.deepEqual(newer.map(c => c.type), ['text', 'resource_link'])
+  assert.equal(newer[0].text, old[0].text)
+  assert.equal(newer[1].uri, url + '/#/Bridge/Potoroo%20%C3%B8.md')
 })
