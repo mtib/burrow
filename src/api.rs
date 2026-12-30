@@ -187,7 +187,11 @@ pub struct TreeQuery {
 pub async fn tree(State(st): St, headers: HeaderMap, Q(q): Q<TreeQuery>) -> ApiResult<Json<Value>> {
     let scope = st.scope(&headers)?;
     let all = q.all.as_deref().is_some_and(|v| matches!(v, "1" | "true" | "yes"));
-    Ok(Json(blocking(move || tree_value(&st, &scope, all)).await?))
+    Ok(Json(blocking(move || {
+        let mut v = tree_value(&st, &scope, all)?;
+        crate::sync::dress(&st, &scope, &mut v);
+        Ok(v)
+    }).await?))
 }
 
 /// The tree of everything in `scope`, with locked folders marked (see `tree`).

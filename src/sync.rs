@@ -45,6 +45,9 @@ struct Folder {
     /// What links to its pages start with ("" or "@sam/").
     #[serde(default)]
     prefix: String,
+    /// Properties the app keeps for itself: not shown on the page.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    hidden: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -52,6 +55,9 @@ pub struct FolderIn {
     path: String,
     #[serde(default)]
     prefix: String,
+    /// Properties that are the app's own business: kept in the page, not shown.
+    #[serde(default)]
+    hidden: Vec<String>,
     /// Usernames here that may edit it.
     #[serde(default)]
     to: Vec<String>,
@@ -212,7 +218,7 @@ fn setup(st: &AppState, app: &App, folders: Vec<FolderIn>) -> ApiResult<Value> {
         let real = app.real(&f.path)?;
         fs::create_dir_all(resolve(&st.root, &real)?)?;
         known.retain(|k| k.path != real);
-        known.push(Folder { path: real.clone(), prefix: f.prefix.clone() });
+        known.push(Folder { path: real.clone(), prefix: f.prefix.clone(), hidden: f.hidden.clone() });
         let mut to: Vec<String> = Vec::new();
         if f.everyone {
             to.push(shares::EVERYONE.into());
@@ -501,6 +507,47 @@ fn version_texts(st: &AppState, app: &App, items: &[VersionRef]) -> ApiResult<Va
         })
         .collect();
     Ok(json!({ "texts": texts }))
+}
+
+// ---------- how an app's pages look ----------
+
+/// The first heading of a page that starts with one ("# Trip to Rome").
+fn heading(abs: &Path) -> Option<String> {
+    use std::io::Read;
+    let mut head = Vec::new();
+    fs::File::open(abs).ok()?.take(4096).read_to_end(&mut head).ok()?;
+    let text = String::from_utf8_lossy(&head);
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    let body = match text.strip_prefix("---\n") {
+        Some(r) => r.split_once("\n---\n")?.1,
+        None => text,
+    };
+    let t = body.trim_start().strip_prefix("# ")?.lines().next()?.trim();
+    (!t.is_empty()).then(|| t.chars().filter(|c| !matches!(c, '`' | '*')).collect())
+}
+
+/// An app names its files for itself ("trip-to-rome.md") and starts a page with its title. In a tree, `title` is that
+/// title, and `app` the properties not to show.
+pub fn dress(st: &AppState, scope: &shares::Scope, tree: &mut Value) {
+    let folders = load(&st.root);
+    if !folders.is_empty() {
+        dress_nodes(&st.root, scope, &folders, tree);
+    }
+}
+
+fn dress_nodes(root: &Path, scope: &shares::Scope, folders: &[Folder], v: &mut Value) {
+    for n in v.as_array_mut().into_iter().flatten() {
+        if let Some(c) = n.get_mut("children") {
+            dress_nodes(root, scope, folders, c);
+            continue;
+        }
+        let Some(real) = n["path"].as_str().filter(|p| notes::is_md(p)).and_then(|p| scope.to_real_unlocked(p).ok()) else { continue };
+        let Some(f) = folders.iter().find(|f| is_at_or_under(&real, &f.path)) else { continue };
+        n["app"] = json!(f.hidden);
+        if let Some(t) = resolve(root, &real).ok().and_then(|abs| heading(&abs)) {
+            n["title"] = json!(t);
+        }
+    }
 }
 
 // ---------- links when a person moves something in an app's folder ----------

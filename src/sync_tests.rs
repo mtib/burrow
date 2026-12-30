@@ -221,3 +221,29 @@ fn nothing_is_thinned_when_all_is_kept() {
     let recent: Vec<u64> = (0..80).map(|i| now - 80 + i).collect();
     assert!(history::outdated(&recent, now, 365).is_empty() && history::outdated(&ids, now, 0).is_empty());
 }
+
+#[test]
+fn pages_are_shown_by_their_heading() {
+    let t = start();
+    t.ok(json!({ "op": "setup", "folders": [{ "path": "wiki-public", "hidden": ["by"], "everyone": true }] }));
+    t.new_page("wiki-public/trips/rome-2026.md", "---\nby: sam\n---\n# Trip to `Rome`\n\ntext\n");
+    t.new_page("wiki-public/plain.md", "no heading\n# later\n");
+    fs::write(t.dir.join("mine.md"), "# Mine\n").unwrap();
+    let scope = t.st.owner_scope();
+    let mut v = crate::api::tree_value(&t.st, &scope, false).unwrap();
+    dress(&t.st, &scope, &mut v);
+    let mut seen = BTreeMap::new();
+    fn walk(v: &Value, seen: &mut BTreeMap<String, (Value, Value)>) {
+        for n in v.as_array().unwrap() {
+            match n.get("children") {
+                Some(c) => walk(c, seen),
+                None => drop(seen.insert(n["name"].as_str().unwrap().into(), (n["title"].clone(), n["app"].clone()))),
+            }
+        }
+    }
+    walk(&v, &mut seen);
+    assert_eq!(seen["rome-2026.md"], (json!("Trip to Rome"), json!(["by"])));
+    assert_eq!(seen["plain.md"], (Value::Null, json!(["by"])));
+    // the owner's own pages stay as they are
+    assert_eq!(seen["mine.md"], (Value::Null, Value::Null));
+}

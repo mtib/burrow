@@ -110,7 +110,10 @@ class PropsPanel {
 
   buildProps() {
     const fm = this.doc.frontmatter, ro = this.ro
-    if (fm == null && !this.propDraft) {
+    const P = fm != null ? fmParse(fm) : { ok: true, props: [], inner: '' }
+    // what an app keeps in its pages for itself isn't shown, and is no reason for a panel
+    const own = this.hidden?.() || [], kept = P.ok ? P.props.filter(p => !own.includes(p.key)) : []
+    if ((fm == null || (P.ok && P.props.length && !kept.length)) && !this.propDraft) {
       if (ro) return null
       const w = h('div', 'bw-props bw-props-none'), add = h('button', 'bw-prop-add')
       w.contentEditable = 'false'
@@ -120,7 +123,6 @@ class PropsPanel {
       w.append(add)
       return w
     }
-    const P = fm != null ? fmParse(fm) : { ok: true, props: [], inner: '' }
     const w = h('div', 'bw-props'), head = h('button', 'bw-props-head'), body = h('div', 'bw-props-body')
     w.contentEditable = 'false'
     w.setAttribute('role', 'group')
@@ -130,7 +132,7 @@ class PropsPanel {
     head.setAttribute('aria-expanded', String(this.propsOpen))
     head.setAttribute('aria-controls', body.id)
     head.innerHTML = CHEV + '<span>Properties</span>'
-    const shown = P.ok ? P.props.filter(p => !this.isOptsList(p, P.props)) : []
+    const shown = kept.filter(p => !this.isOptsList(p, P.props))
     if (P.ok) head.append(h('span', 'bw-props-count', String(shown.length)))
     head.onclick = () => {
       this.propsOpen = !this.propsOpen

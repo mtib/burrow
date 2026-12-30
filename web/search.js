@@ -167,12 +167,12 @@ export function open(ctx, query) {
     }
     for (const h of res) {
       const parent = h.path.includes('/') ? h.path.slice(0, h.path.lastIndexOf('/')) : ''
-      const title = h.title || h.path.slice(h.path.lastIndexOf('/') + 1).replace(/\.md$/i, '')
+      const own = ctx.titleOf?.(h.path), title = own || h.title || h.path.slice(h.path.lastIndexOf('/') + 1).replace(/\.md$/i, '')
       const tags = Array.isArray(h.tags) ? h.tags : []
       const g = el('div.sx-res', { role: 'group', 'aria-label': title })
       g.append(item(el('div.sx-item.sx-title', {},
         el('span.sx-ico', { html: I.page }),
-        el('span.sx-name', {}, marked(el, title, h.titleRanges)),
+        el('span.sx-name', {}, marked(el, title, own ? [] : h.titleRanges)),
         parent && el('span.sx-path', { text: parent }),
         tags.length > 0 && el('span.sx-tags', {}, tags.slice(0, 2).map(t => el('span.sx-tag', { text: '#' + t, title: '#' + t })), tags.length > 2 && el('span.sx-tag.more', { text: '+' + (tags.length - 2), title: tags.slice(2).map(t => '#' + t).join(' ') }))),
       () => go(h.path, null)))

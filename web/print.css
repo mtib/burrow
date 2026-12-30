@@ -52,7 +52,7 @@
 
   /* the page: full printable width; the title prints as an h1 */
   .page, .viewer { max-width: none !important; margin: 0 !important; padding: 0 !important; }
-  .page > .title { display: none !important; }
+  .page > .title, .page.titled > .print-title { display: none !important; }
   .print-title { display: block !important; margin: 0 0 10pt; font-size: 22pt; line-height: 1.2; font-weight: 700; letter-spacing: -.015em;
     color: var(--fg); break-after: avoid; overflow-wrap: anywhere; }
   .bw-editor { padding-bottom: 0 !important; font-size: 10.5pt; line-height: 1.5; cursor: auto; }

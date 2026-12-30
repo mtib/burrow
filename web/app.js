@@ -439,7 +439,7 @@ async function start() {
   teardown();
   S.started = true;
   buildShell();
-  setPage({ editor: new Editor(U.host, { readOnly: !S.canEdit || S.person, onChange, confirm: askConfirm, links: { search: linkSearch, navigate: followLink, navigateWiki: followWiki, makePageLink, newPage: newSubpage, newDatabase: newInlineDatabase, syncRef, comment: () => CM.startFromSelection(), canComment: () => CM.available(), people: () => PEOPLE.list, mentioned: offerShare }, files: FILES }) });
+  setPage({ editor: new Editor(U.host, { readOnly: !S.canEdit || S.person, onChange, confirm: askConfirm, hidden: () => S.nodes.get(cur?.path)?.app || [], links: { search: linkSearch, navigate: followLink, navigateWiki: followWiki, makePageLink, newPage: newSubpage, newDatabase: newInlineDatabase, syncRef, comment: () => CM.startFromSelection(), canComment: () => CM.available(), people: () => PEOPLE.list, mentioned: offerShare }, files: FILES }) });
   U.host.addEventListener('click', e => CM.clicked(e));
   U.title.readOnly = !S.canManage || S.person;
   // Stay blank while the tree and the page load; showing the empty state
@@ -1633,6 +1633,9 @@ function updateHeader() {
   const t = cur.file && !isLead(cur.path) ? base(cur.path) : shown(isNotePath(cur.path) ? pageName(cur.path) : base(cur.path).replace(/\.(md|base)$/i, ''));
   // the title field belongs to one page: a new page replaces its text even while it has the cursor
   if (!cur.file && (document.activeElement !== U.title || U.title.dataset.path !== cur.path)) { setTitle(t); U.title.dataset.path = cur.path; }
+  // an app's page starts with its title as a heading: not shown twice (src/sync.rs)
+  const node = S.nodes.get(cur.path);
+  U.page.classList.toggle('titled', !!(node?.app && node.title));
   paintDaybar();
   if (saidPath !== cur.path) { if (saidPath) say(t); saidPath = cur.path; }
   document.title = S.fileShare && (S.rootFile || !cur.file) ? t : t + ' (' + (S.token ? shareTitle() : 'Burrow') + ')';
@@ -2563,6 +2566,8 @@ const NAV = {
   // at home: the shares from connected Burrows, searched; and their pages, for the switcher
   remoteSearch: q => (account() && (S.remotes || []).length ? api('GET', '/api/remote-search?q=' + encodeURIComponent(q)).catch(() => []) : Promise.resolve([])),
   remotePages: () => (account() && (S.remotes || []).length ? remotePages() : Promise.resolve([])),
+  // an app's page is called by its heading (src/sync.rs)
+  titleOf: p => { const n = S.nodes.get(p); return n?.app ? n.title : null; },
   openRemote: (id, path) => { location.href = '/r/' + id + (path ? '#/' + encPath(path) : ''); },
 };
 let rpCache = null;

@@ -395,6 +395,7 @@ export class Editor {
     // attachments: {resolve, upload, open, canUpload, refresh} from the shell
     this.files = opts.files || null
     this.linkOpts = opts.links || {}
+    this.hidden = opts.hidden || null // the names of properties not to show on this page
     this.uploads = [] // batches being uploaded (placeholders between blocks)
     this.fresh = new Map() // raw -> local preview of a file uploaded in this session, until refs know it
     this.embOpen = new Set() // PDFs with their inline preview open (by markdown)
@@ -2335,7 +2336,7 @@ export class Editor {
     if (fm != null) {
       const F = fmParse(fm), dl = h('dl', 'bw-print-props')
       dl.contentEditable = 'false'
-      if (F.ok) for (const [k, v] of propPairs(F.props)) dl.append(h('dt', null, k), h('dd', null, v))
+      if (F.ok) for (const [k, v] of propPairs(F.props.filter(p => !this.hidden?.().includes(p.key)))) dl.append(h('dt', null, k), h('dd', null, v))
       else if (F.inner.trim()) dl.append(h('pre', null, F.inner.trimEnd()))
       if (dl.firstChild) { root.prepend(dl); P.props = dl }
     }

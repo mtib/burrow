@@ -338,6 +338,7 @@ a.side-btn, a.btn { text-decoration: none; }
 .day-today:hover { background: var(--hover); }
 @media print { .daybar { display: none; } }
 .title:read-only { cursor: default; }
+.page.titled > .title { display: none; }
 .empty { max-width: 420px; margin: 18vh auto 0; padding: 0 16px; text-align: center; }
 .empty h2 { font-size: 18px; font-weight: 650; margin: 0 0 6px; letter-spacing: -.01em; }
 .empty p { color: var(--muted); margin: 0 0 18px; text-wrap: pretty; }
