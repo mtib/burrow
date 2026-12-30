@@ -265,7 +265,7 @@ impl AppState {
 
     /// Account shares to `to` (`"owner"` or a user id), in share order.
     pub fn grants_to(&self, to: &str) -> Vec<Grant> {
-        self.grants.lock().unwrap().iter().filter(|g| g.to == to).cloned().collect()
+        self.grants.lock().unwrap().iter().filter(|g| g.to == to || (g.to == crate::shares::EVERYONE && g.by.as_deref().unwrap_or(TO_OWNER) != to)).cloned().collect()
     }
 
     /// The owner's scope: the vault, plus what users shared with the owner.

@@ -35,7 +35,7 @@ pub const GAP: u64 = 5 * MIN;
 /// Always kept, whatever their age.
 const KEEP_NEWEST: usize = 20;
 const OWNER: &str = "owner";
-const HEAD: &str = "head.json";
+pub const HEAD: &str = "head.json";
 const CREATED: &str = "created";
 
 
@@ -140,7 +140,7 @@ pub fn ids(d: &Path) -> Vec<u64> {
     v
 }
 
-fn read_writer(path: &Path) -> Writer {
+pub fn read_writer(path: &Path) -> Writer {
     fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(Writer::owner)
 }
 
@@ -201,11 +201,37 @@ fn snapshot(d: &Path, all: &[u64], cur: &[u8], author: &Writer, now: u64, days: 
     }
     let mut next = all.to_vec();
     next.push(id);
-    for old in thin(&next, now, days) {
+    for old in if all_kept() { outdated(&next, now, days) } else { thin(&next, now, days) } {
         let _ = fs::remove_file(d.join(format!("{old}.md")));
         let _ = fs::remove_file(d.join(format!("{old}.json")));
     }
     Ok(Some(id))
+}
+
+/// Who wrote the text that is there now.
+pub fn author(root: &Path, real: &str) -> Writer {
+    read_writer(&dir(root, real).join(HEAD))
+}
+
+/// Keep `cur`, the text at `real`, however soon after the last version (sync.rs).
+pub fn keep(root: &Path, real: &str, cur: &[u8], now: u64, days: u64) -> io::Result<()> {
+    let d = dir(root, real);
+    if cur.is_empty() {
+        return Ok(());
+    }
+    snapshot(&d, &ids(&d), cur, &author(root, real), now, days).map(drop)
+}
+
+/// `BURROW_HISTORY_ALL=1`: no thinning, every version stays for `BURROW_HISTORY_DAYS`, and the newest 50 for good.
+fn all_kept() -> bool {
+    static ALL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("BURROW_HISTORY_ALL").is_ok_and(|v| matches!(v.trim(), "true" | "1" | "yes")));
+    *ALL
+}
+
+/// Retention with `BURROW_HISTORY_ALL`: ids to delete.
+pub fn outdated(ids: &[u64], now: u64, days: u64) -> Vec<u64> {
+    let old = ids.len().saturating_sub(50);
+    ids[..old].iter().copied().filter(|&id| days != 0 && now.saturating_sub(id) >= days.saturating_mul(DAY)).collect()
 }
 
 /// After a successful write by `w`, remember it as the author of the text.

@@ -112,6 +112,10 @@ pub struct Share {
 pub const SHARED_ROOT: &str = ".shared";
 /// `Grant::to` for the owner.
 pub const TO_OWNER: &str = "owner";
+/// `Grant::to` for everyone with an account here, now or later (only sync.rs makes these; a server
+/// that doesn't know it sees a share with an account that isn't there).
+pub const EVERYONE: &str = "everyone";
+pub const EVERYONE_NAME: &str = "Everyone here";
 /// Prefix of account-share handles (link tokens are 48 hex digits).
 pub const GRANT_PREFIX: &str = "acct_";
 

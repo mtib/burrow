@@ -19,13 +19,14 @@ This repository is public. No notes, host names, addresses or other deployment d
 | The icon: a bunny with a uwu face | `web/icons/icon.svg` (then run `scripts/icons.mjs`), and the same drawing as `LOGO` in `web/dom.js` |
 | Ctrl+K (⌘K) opens search, instead of Ctrl+Shift+F; a link is Ctrl+Shift+K | the key handler and `KEYS` / `NAV_KEYS` in `web/app.js`, the link button in `web/fmtbar.js`, the hint in `web/switcher.js`, `docs/guide.md` |
 | No glyph separators such as " · " in the UI: commas, parentheses or separate lines | small edits in `web/*.js`, the reminder title in `src/notify.rs` |
+| An app can keep folders of its own here: `POST /api/sync` with a connection token, sharing a folder with everyone, keeping every version (`BURROW_HISTORY_ALL`), links written from the folder's root | `src/sync.rs` and `src/sync_tests.rs`; small hooks in `src/api.rs` (`move_real`), `src/auth.rs` (`grants_to`), `src/history.rs`, `src/mcp/conn.rs`, `src/main.rs`, `src/shares*.rs`, `src/trash.rs`; `resolveAppLink` in `web/pagelinks.js` |
 | Notifications also work in Chromium builds that get Google's staging push server (`jmt17.google.com`) | `SERVICES` in `src/push.rs`; drop it once upstream has it |
 
 Keep the list short and this table current.
 
 ## Rules
 
-- **Stay compatible with upstream of the same version.** The API, the MCP tools, the pairing protocol and the files on disk must not change: it has to be possible to swap the upstream binary in and back on the same notes folder.
+- **Stay compatible with upstream of the same version.** The API, the MCP tools, the pairing protocol and the files on disk must not change: it has to be possible to swap the upstream binary in and back on the same notes folder. What we add (`/api/sync`, shares with `"everyone"`) upstream's binary ignores: the app can't write and those folders aren't shared until ours is back, and nothing is lost.
 - **Keep the diff small.** Prefer a file of our own (`omarchy.css`, `buwu.rs`) to editing upstream's. Don't reformat or tidy upstream code.
 - **Write "Burrow" in the sources**, as upstream does; the build renames it. Only the capitalised word is display text. The lowercase `burrow` is in `.burrow/`, headers, cookies, tokens, page comments (`<!-- burrow:wide -->`), environment variables and `burrow-pair:` invites, and has to stay.
 - `'Burrow'` in a comparison is the name a server without an owner name sends to others, so `src/buwu.rs` leaves it alone.

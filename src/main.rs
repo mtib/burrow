@@ -26,6 +26,7 @@ mod remote;
 mod search;
 mod shares;
 mod shares_api;
+mod sync;
 mod trash;
 mod users;
 mod users_api;
@@ -346,6 +347,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/mention", post(notify::mention))
         .route("/api/claude", get(mcp::list).post(mcp::change))
         .route("/api/claude/extension", get(mcp::extension))
+        .route("/api/sync", post(sync::post))
         .route("/mcp", post(mcp::post).get(mcp::not_allowed).delete(mcp::not_allowed).layer(DefaultBodyLimit::max(8 << 20)))
         .route("/mcp/file/{secret}", axum::routing::put(mcp::put_file).get(mcp::get_file).layer(DefaultBodyLimit::disable()))
         .route("/api/history/version", get(history::get_version))
@@ -416,6 +418,15 @@ fn main() {
     }
     if env::args().nth(1).as_deref() == Some("migrate") {
         process::exit(migrate::run(&env::args().skip(2).collect::<Vec<_>>()));
+    }
+    if env::args().nth(1).as_deref() == Some("app") {
+        let a: Vec<String> = env::args().skip(2).collect();
+        let [username, name] = a.as_slice() else { fail("usage: burrow app <username> <name> (with the server stopped)") };
+        match sync::new_app(&build_state(), username, name) {
+            Ok(token) => println!("{token}"),
+            Err(e) => fail(e.msg),
+        }
+        return;
     }
     let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(4);
     let rt = tokio::runtime::Builder::new_multi_thread()

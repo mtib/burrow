@@ -67,6 +67,23 @@ pub(super) fn find(st: &AppState, token: &str) -> Option<Conn> {
     (c.to == TO_OWNER || st.users.lock().unwrap().find(&c.to).is_some()).then_some(c)
 }
 
+/// For sync.rs: the account (`"owner"` or a user id), name and write access of a token's connection.
+pub fn account_connection(st: &AppState, token: &str) -> Option<(String, String, bool)> {
+    let c = find(st, token)?;
+    touch(st, &c.id);
+    Some((c.to, c.name, c.write))
+}
+
+/// For sync.rs: a connection of account `to` that may write; returns its token.
+pub fn new_connection(st: &AppState, to: &str, name: &str) -> ApiResult<String> {
+    let raw = new_token();
+    let _g = lock().lock().unwrap();
+    let mut s = load(st);
+    s.conns.push(Conn { id: crate::auth::random_hex(6), to: to.into(), name: name.into(), hash: hex(&digest(&raw)), write: true, created: now(), used: None, at: String::new() });
+    save(st, &s)?;
+    Ok(format!("{TOKEN_PREFIX}{raw}"))
+}
+
 /// Remember when a connection was last used (at most every 10 minutes, to spare the disk).
 pub(super) fn touch(st: &AppState, id: &str) {
     let t = now();

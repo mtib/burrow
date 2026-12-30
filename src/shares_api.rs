@@ -115,6 +115,8 @@ fn link_json(st: &AppState, scope: &Scope, s: &Share) -> Value {
 fn grant_name(users: &crate::users::Users, g: &Grant) -> String {
     if g.to == shares::TO_OWNER {
         users.display_name(None)
+    } else if g.to == shares::EVERYONE {
+        shares::EVERYONE_NAME.into()
     } else {
         users.find(&g.to).map_or_else(|| g.name.clone(), |u| u.name.clone())
     }

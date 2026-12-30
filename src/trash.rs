@@ -513,6 +513,11 @@ pub fn user_trash(st: &AppState, id: &str) -> PathBuf {
     st.root.join(crate::users::SPACES_TRASH).join(id)
 }
 
+/// The entries of `trash` with their records.
+pub fn records(trash: &Path) -> Vec<(PathBuf, Record)> {
+    ids(trash).into_iter().filter_map(|id| { let p = trash.join(id); read_record(&p).map(|r| (p, r)) }).collect()
+}
+
 /// Retention: erase items deleted more than `days` ago (0 = keep forever), and
 /// leftover records and histories as old as that, in the owner's trash and in
 /// every user's. Returns the items erased.

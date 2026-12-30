@@ -610,7 +610,8 @@ pub(crate) fn move_real(st: &AppState, from: &str, to: &str) -> ApiResult<Vec<St
     update_grants(st, |v| shares::rewrite_moved_grants(v, from, to))?;
     crate::locks::after_move(st, from, to);
     let spaces: Vec<String> = st.users.lock().unwrap().users.iter().map(|u| crate::users::space_of(&u.id)).collect();
-    let updated = crate::links::after_move(&st.root, from, to, &spaces);
+    // an app's folder has links of its own form (sync.rs)
+    let updated = crate::sync::after_move(&st.root, from, to).unwrap_or_else(|| crate::links::after_move(&st.root, from, to, &spaces));
     history::moved(&st.root, from, to);
     if meta.is_dir() {
         crate::trash::after_move(st, from, to);
@@ -706,7 +707,7 @@ pub(crate) fn delete_real(st: &AppState, real: &str, by: &str) -> ApiResult<std:
 }
 
 /// `delete_real`, with the write lock held.
-fn trash_real(st: &AppState, real: &str, by: &str) -> ApiResult<std::path::PathBuf> {
+pub(crate) fn trash_real(st: &AppState, real: &str, by: &str) -> ApiResult<std::path::PathBuf> {
     let abs = resolve(&st.root, real)?;
     // A user's private deletes go to their own trash, never the owner's.
     let trash = match crate::users::space_owner(real) {

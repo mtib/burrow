@@ -59,3 +59,14 @@ export function resolveAnyWikilink(target, paths, from) {
   if (!t) return null;
   return matchPath(t, paths, from) || (/\.md$/i.test(t) ? null : resolveWikilink(t, paths.filter(p => /\.md$/i.test(p)), from));
 }
+// A link in a folder an app keeps (src/sync.rs): written from the folder's root, by href too
+// ([x](plans/trip.md)); "@sam/plans/trip.md" is in the folder whose name ends in "-sam".
+export function resolveAppLink(target, paths, from) {
+  let t = target.replace(/[?#|].*$/s, '').trim().replace(/^\/+/, '');
+  try { t = decodeURIComponent(t); } catch { /* as written */ }
+  if (!/\.md$/i.test(t)) return null;
+  const m = /^@([a-z0-9][a-z0-9_-]*)\/(.+)$/i.exec(t);
+  if (!m) return resolveWikilink(t, paths, from);
+  const end = `-${m[1]}/${m[2]}`.toLowerCase();
+  return rankHits(paths.filter(p => p.toLowerCase().endsWith(end)), from)[0] || null;
+}

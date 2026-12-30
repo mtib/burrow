@@ -10,7 +10,7 @@ import { dayGroups, DAY_RE, journalText, ymd, dayTemplate, fillTemplate, dayLabe
 import { S, setPage, cur, editor, U, isMac, MOD, lsGet, lsSet, saveP, lsKey } from './state.js';
 import { el, LOGO, I, fill, edges } from './dom.js';
 import { shareTitle, stem, isNotePath, label, isNote, base, isLead, leadOf, nodeIcon, isFile, encPath, inside, join, cleanName, leadExt, remap, lockOf, apiPath, fmtSize, pageName, shown, fileUrl, fileKind, typeLabel, KIND_ICON } from './paths.js';
-import { linkScore, relHref, resolveHref, resolveWikilink, resolveAnyWikilink } from './pagelinks.js';
+import { linkScore, relHref, resolveHref, resolveWikilink, resolveAnyWikilink, resolveAppLink } from './pagelinks.js';
 import { sharedMap, bySharer, acctOf, grantFor, isAccount, isPerson, shareKind, sharesItems, suggestPeople, usernameClean, displayName, usernameError, usernameFrom, passwordError } from './accounts.js';
 import { canShareAt, manageIn, othersAt, inRel, editAt, fromAt, owner, hasTrash, alterAt, itemEdit, itemOf, moveOk, handOver, histAt } from './access.js';
 import { api, useInApi } from './api.js';
@@ -1538,16 +1538,19 @@ function followLink(href) {
   if (!href || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return false;
   if (href.startsWith('#')) return true;
   const p = resolveHref(cur ? cur.path : '', href), n = p && (S.nodes.get(p) || S.nodes.get(p + '.md'));
+  const app = !n && resolveAppLink(href, notePaths(), cur ? cur.path : '');
   if (n && !n.dir) setHash(n.path); // a note, or an attachment for the viewer
+  else if (app) setHash(app);
   else { const e = S.refs.byRaw.get(href.replace(/[?#].*$/s, '')); e && e.path ? openAttachment(e.path) : toast(missingMsg(), 'err'); }
   return true;
 }
 // A link to a note this visitor can't see looks the same as a missing one (no leaks either way).
 const missingMsg = () => (S.person ? 'That page isn’t available here.' : 'That page doesn’t exist anymore.');
+const notePaths = () => [...S.nodes.values()].filter(n => !n.dir && isNotePath(n.path)).map(n => n.path);
 function followWiki(target) {
   const all = [...S.nodes.values()].filter(n => !n.dir).map(n => n.path);
   const from = cur ? cur.path : '';
-  const p = resolveWikilink(target, all.filter(isNotePath), from) || resolveAnyWikilink(target, all, from);
+  const p = resolveWikilink(target, all.filter(isNotePath), from) || resolveAnyWikilink(target, all, from) || resolveAppLink(target, notePaths(), from);
   const e = !p && S.refs.byRaw.get(cleanRaw(target, 'wiki'));
   if (p) setHash(p); else if (e && e.path) openAttachment(e.path); else toast(missingMsg(), 'err');
   return true;

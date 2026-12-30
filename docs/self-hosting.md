@@ -92,6 +92,7 @@ BURROW_PASSWORD=change-me ./target/release/burrow
 | `BURROW_MAX_UPLOAD_MB` | `25` | Largest file you can upload. |
 | `BURROW_BIND`, `BURROW_PORT` | `127.0.0.1`, `8080` | Docker Compose only: the address and port the container is published on. `127.0.0.1` keeps it local, for a reverse proxy on the same machine. |
 | `BURROW_HISTORY_DAYS` | `365` | How long page history is kept (`0` = forever). Recent versions are kept in full, older ones thinned to hourly, daily, then weekly. |
+| `BURROW_HISTORY_ALL` | `false` | Keep every version for that long instead of thinning older ones (the newest 50 of a page stay whatever their age). |
 | `BURROW_TRASH_DAYS` | `0` | Delete items from the trash for good once they've been there this many days, checked at startup and daily (`0` = keep until you empty it). |
 | `BURROW_BACKUP_DIR` | `backups` next to the notes | Folder for [nightly backups](#nightly-backups). Without Docker, `off` turns them off. |
 | `BURROW_FED_LOOPBACK` | `0` | Testing only: `1` lets two Burrows on the same machine connect to each other (see [Between Burrows](guide.md#between-burrows)). Real connections never go to this machine's own address. |

@@ -41,7 +41,7 @@ pub const SPACES_TRASH: &str = ".burrow/spaces-trash";
 pub const MY_NOTES: &str = "My notes";
 pub const MIN_PASSWORD: usize = 8;
 pub const MAX_PASSWORD: usize = 1000;
-const RESERVED: [&str; 3] = ["owner", "admin", "burrow"];
+const RESERVED: [&str; 4] = ["owner", "admin", "burrow", crate::shares::EVERYONE];
 
 // ---------- HMAC-SHA256 and PBKDF2 (RFC 2104, RFC 8018) ----------
 
