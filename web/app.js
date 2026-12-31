@@ -212,7 +212,8 @@ function meOf(r) {
   if (kind !== 'owner' && kind !== 'user') return null;
   return { kind, name: r.name || '', username: r.username || '', space: r.space || null, items: Array.isArray(r.items) ? r.items : null,
     // the owner: what users shared with them, under a reserved top-level segment (".shared")
-    shared_root: kind === 'owner' && typeof r.shared_root === 'string' && r.shared_root ? r.shared_root : null };
+    shared_root: kind === 'owner' && typeof r.shared_root === 'string' && r.shared_root ? r.shared_root : null,
+    paste: r.paste || null }; // this fork: the paste site (paste.js)
 }
 // After signing up from a link the page reloads into the new account: say hello once.
 function welcome() {
@@ -1472,7 +1473,13 @@ function helpPop(anchor) {
 // ---------- sharing (share.js, loaded on first open) ----------
 let shareP = null;
 const shareMod = () => (shareP ??= import('./share.js').catch(e => { shareP = null; throw e; }));
-const SHARE_CTX = { acctOf, api, askConfirm, avatar, canShareAt, copyText, dropdown, el, fill, grantFor, I, iconBtn, isAccount, isNotePath, isPerson, label, MOD, modal, nodeIcon, NOT_YOURS, openMenu, revealFolder, S, setHash, setShared, shareKind, sharesItems, stem, suggestPeople, toast, toastErr, usernameClean };
+const SHARE_CTX = { acctOf, api, askConfirm, avatar, canShareAt, copyText, dropdown, el, fill, grantFor, I, iconBtn, isAccount, isNotePath, isPerson, label, MOD, modal, nodeIcon, NOT_YOURS, openMenu, revealFolder, S, savedText, setHash, setShared, shareKind, sharesItems, stem, suggestPeople, toast, toastErr, usernameClean };
+// a page's Markdown on the server, with what's typed here saved first
+async function savedText(path) {
+  await flush();
+  if (cur && cur.path === path && (cur.dirty || cur.conflict)) throw new Error('This page has changes that aren’t saved yet. Save them first.');
+  return (await api('GET', '/api/note?path=' + encodeURIComponent(path))).content;
+}
 function shareDialog(path, isDir) { shareMod().then(m => m.openShare(SHARE_CTX, path, isDir), e => toastErr(e, 'Couldn’t open sharing.')); }
 function sharedLinks() { shareMod().then(m => m.openSharedLinks(SHARE_CTX), e => toastErr(e, 'Couldn’t open sharing.')); }
 

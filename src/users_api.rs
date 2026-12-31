@@ -123,13 +123,35 @@ pub async fn logout(State(st): St, headers: HeaderMap) -> Response {
 
 // ---------- me ----------
 
+/// `BURROW_PASTE_URL`: the paste site behind "As a paste" in the Share dialog (web/paste.js); unset, it isn't offered.
+static PASTE_URL: std::sync::LazyLock<Option<String>> = std::sync::LazyLock::new(|| paste_url(&std::env::var("BURROW_PASTE_URL").unwrap_or_default()));
+
+fn paste_url(v: &str) -> Option<String> {
+    let v = v.trim();
+    if v.is_empty() {
+        return None;
+    }
+    if !(v.starts_with("https://") || v.starts_with("http://")) || v.contains(['#', '?']) {
+        eprintln!("burrow: BURROW_PASTE_URL must be an http(s) address without ? or #; ignored");
+        return None;
+    }
+    Some(if v.ends_with('/') { v.into() } else { format!("{v}/") })
+}
+
+#[test]
+fn paste_urls() {
+    for (v, want) in [("", None), ("https://p.example", Some("https://p.example/")), (" https://p.example/x/ ", Some("https://p.example/x/")), ("javascript:alert(1)", None), ("https://p.example/#a", None)] {
+        assert_eq!(paste_url(v).as_deref(), want, "{v}");
+    }
+}
+
 fn user_json(st: &AppState, u: &User) -> Value {
     let items: Vec<Value> = st
         .user_scope(u)
         .map(|s| s.roots.iter().map(|r| json!({ "label": r.label, "is_dir": !r.file, "perm": if r.edit { Perm::Edit } else { Perm::Read }, "own": r.own, "from": r.from })).collect())
         .unwrap_or_default();
     let invites = st.users.lock().unwrap().signup_user_links;
-    json!({ "kind": "user", "owner": false, "name": u.name, "username": u.username, "space": MY_NOTES, "items": items, "invites": invites })
+    json!({ "kind": "user", "owner": false, "name": u.name, "username": u.username, "space": MY_NOTES, "items": items, "invites": invites, "paste": *PASTE_URL })
 }
 
 fn me_json(st: &AppState, h: &HeaderMap) -> Value {
@@ -146,7 +168,7 @@ fn me_json(st: &AppState, h: &HeaderMap) -> Value {
                 .incoming()
                 .map(|r| json!({ "label": r.label, "is_dir": !r.file, "perm": if r.edit { Perm::Edit } else { Perm::Read }, "own": false, "from": r.from, "path": scope.to_client(&r.real) }))
                 .collect();
-            json!({ "kind": "owner", "owner": true, "name": owner.name, "username": owner.username, "shared_root": shares::SHARED_ROOT, "items": items, "invites": true })
+            json!({ "kind": "owner", "owner": true, "name": owner.name, "username": owner.username, "shared_root": shares::SHARED_ROOT, "items": items, "invites": true, "paste": *PASTE_URL })
         }
         Some(SessionKind::User(id)) => {
             let u = st.users.lock().unwrap().find(&id).cloned();

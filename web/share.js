@@ -2,9 +2,10 @@
 // Loaded the first time either opens; app.js passes its helpers as `ctx`.
 import { coarse } from './touch.js'
 import { parentOf } from './util.js'
+import { pasteSection } from './paste.js'
 
-let acctOf, api, askConfirm, avatar, canShareAt, copyText, dropdown, el, fill, grantFor, I, iconBtn, isAccount, isNotePath, isPerson, label, MOD, modal, nodeIcon, NOT_YOURS, openMenu, revealFolder, S, setHash, setShared, shareKind, sharesItems, stem, suggestPeople, toast, toastErr, usernameClean
-const use = ctx => ({ acctOf, api, askConfirm, avatar, canShareAt, copyText, dropdown, el, fill, grantFor, I, iconBtn, isAccount, isNotePath, isPerson, label, MOD, modal, nodeIcon, NOT_YOURS, openMenu, revealFolder, S, setHash, setShared, shareKind, sharesItems, stem, suggestPeople, toast, toastErr, usernameClean } = ctx)
+let acctOf, api, askConfirm, avatar, canShareAt, copyText, dropdown, el, fill, grantFor, I, iconBtn, isAccount, isNotePath, isPerson, label, MOD, modal, nodeIcon, NOT_YOURS, openMenu, revealFolder, S, savedText, setHash, setShared, shareKind, sharesItems, stem, suggestPeople, toast, toastErr, usernameClean
+const use = ctx => ({ acctOf, api, askConfirm, avatar, canShareAt, copyText, dropdown, el, fill, grantFor, I, iconBtn, isAccount, isNotePath, isPerson, label, MOD, modal, nodeIcon, NOT_YOURS, openMenu, revealFolder, S, savedText, setHash, setShared, shareKind, sharesItems, stem, suggestPeople, toast, toastErr, usernameClean } = ctx)
 
 export function openShare(ctx, path, isDir) { use(ctx); return shareDialog(path, isDir) }
 export function openSharedLinks(ctx) { use(ctx); return sharedLinks() }
@@ -362,7 +363,8 @@ function shareDialog(path, isDir) {
   const more = el('button.btn.small.new-link', { type: 'button', onclick: () => { form.hidden = false; more.hidden = true; perm.focus(); } }, el('span', { html: I.plus }), 'New link');
   const d = modal('Share “' + label(path, isDir) + '”',
     el('h3.first', { text: 'People with access' }), people, ap, addHost,
-    el('h3', {}, el('span', { text: 'Anyone with the link' }), more), list, form);
+    el('h3', {}, el('span', { text: 'Anyone with the link' }), more), list, form,
+    ...(what === 'page' && S.me?.paste ? pasteSection({ el, fill, iconPlus: I.plus, copyLink, toastErr }, { site: S.me.paste, title: label(path, isDir), text: () => savedText(path) }) : []));
   d.classList.add('dlg-share');
   refresh();
   setTimeout(() => { const i = d.querySelector('.ap-input'); if (i && !coarse()) i.focus(); });

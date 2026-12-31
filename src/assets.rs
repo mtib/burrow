@@ -46,7 +46,7 @@ fn asset(name: &'static str, body: &'static [u8], ctype: &'static str, gzip: boo
     Asset { name, body: Bytes::from_static(body), ctype, gzip, etag: etag_of(body), gz }
 }
 
-static ASSETS: LazyLock<[Asset; 105]> = LazyLock::new(|| {
+static ASSETS: LazyLock<[Asset; 107]> = LazyLock::new(|| {
     [
         asset("app.js", include_bytes!("../web/app.js"), JS, false),
         asset("app.css", include_bytes!("../web/app.css"), CSS, false),
@@ -124,6 +124,9 @@ static ASSETS: LazyLock<[Asset; 105]> = LazyLock::new(|| {
         asset("omarchy.css", include_bytes!("../web/omarchy.css"), CSS, false),
         asset("jbm-400.woff2", include_bytes!("../web/vendor/jbm-400.woff2"), FONT, false),
         asset("jbm-700.woff2", include_bytes!("../web/vendor/jbm-700.woff2"), FONT, false),
+        // This fork's "As a paste" (LZMA-JS, MIT; loaded when a paste link is made).
+        asset("paste.js", include_bytes!("../web/paste.js"), JS, false),
+        asset("lzma-c.min.js", include_bytes!("../web/vendor/lzma-c.min.js.gz"), "text/javascript", true),
         // App icons, made from web/icons/icon.svg by scripts/icons.mjs.
         asset("favicon.svg", include_bytes!("../web/icons/favicon.svg"), SVG, false),
         asset("favicon-32.png", include_bytes!("../web/icons/favicon-32.png"), PNG, false),

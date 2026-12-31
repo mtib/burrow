@@ -22,10 +22,12 @@ const files = {
 
 const PARTS = {
   async page({ step, menu, app, hash }) {
+    await app.stop(); await app.start({ BURROW_PASTE_URL: 'https://paste.example' }); await app.load()
     await hash('#/Page.md'); await step('page')
     for (const s of ['.bw-callout', '.bw-code', '.bw-mathb', '.bw-emb-sync', '.bw-table']) await step('page at ' + s, () => app.ev(`document.querySelector('.bw-editor ${s}').scrollIntoView()`))
     for (const s of ['.bw-co-icon', '.bw-code-lang', 'button.bw-prop-ic', '.bw-prop-add', '.bw-chip-add', '.page-btn', '.help']) await menu(s)
     await step('share', '.share-btn'); await step('new link', 'dialog[open] .new-link')
+    await step('paste link', 'dialog[open] .new-paste')
   },
   async editor({ step, menu, app, hash, esc }) {
     const typed = (name, text) => step(name, async () => { await app.caretAfter('The end'); await app.key('Enter'); await app.type(text); await sleep(400) }).then(esc)

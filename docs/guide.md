@@ -193,7 +193,7 @@ Burrow has light and dark themes and a phone layout with a toolbar above the key
 
 ## Sharing
 
-Click **Share** on a page, or **⋯ → Share** on a folder or file. The owner and every user can share what they own: the owner their notes, a user the pages and folders in their **My notes**. There are three ways to share.
+Click **Share** on a page, or **⋯ → Share** on a folder or file. The owner and every user can share what they own: the owner their notes, a user the pages and folders in their **My notes**. There are three ways to share, and a fourth for pages when a paste site is set up.
 
 **With someone who has an account.** Under **People with access**, type their exact username and press Enter (or **Add**). Burrow shows the name that goes with it so you can check it's the right person, then you pick **Can view** or **Can edit** and **Share**. There's no list of accounts to browse: people you've shared with before, and anyone who made an account from your invite, are suggested as you type, and an unknown username says "No account with that username". What you share shows up in their sidebar under **Shared with you**, grouped by who shared it ("From Maja"). Sharing more with the same person adds to what they already have.
 
@@ -204,7 +204,9 @@ Click **Share** on a page, or **⋯ → Share** on a folder or file. The owner a
 
 **Anyone with the link.** A one-off link to a single page or folder: **Can view** or **Can edit**, an expiry (never, 1 day, 7 days or 30 days) and an optional password. A folder link shows just that folder; a page link opens the page on its own. Someone signed in with an account here who opens your link is asked **Add "Rome" to your space?** **Add to my space** claims it: it becomes a share with their account (same access, in their sidebar under **Shared with you**, and in your **Sharing** under People), and the link opens nothing for anyone else from then on ("This link has already been claimed"). **View only** opens it like anyone else would, and the link stays open. You aren't asked about your own links, and the owner isn't asked about users' links. Your **Inbox** tells you when someone claims your link ("Kim added Rome to their space") or accepts your invite ("Kim accepted your invite to Rome and Diary").
 
-The same rules hold for every kind:
+**As a paste** (with `BURROW_PASTE_URL` set). **Paste link** makes a link to a [paste](https://github.com/topaz/paste) site with the page's Markdown in the link itself, compressed, properties included. Your browser makes it and nothing is uploaded, so it isn't in **Sharing**, doesn't follow later edits and can't be revoked: anyone who has the link can read that text. Pictures and other attachments aren't in it. Long pages make long links, which some chat and mail programs cut off.
+
+The same rules hold for the first three:
 - Each item has its own access, **Can view** or **Can edit** (files are always view-only). Change it with the dropdown, or remove it with **×** (with **Undo**).
 - In an edit folder, people can add, rename and delete pages; the items themselves stay fixed. Pages someone deletes from your folder go to the trash, where they and you can restore them.
 - You share pages, folders and files, never all your notes at once (the owner's whole vault, a user's whole **My notes**). Links made that way by an older Burrow keep working until you revoke them.

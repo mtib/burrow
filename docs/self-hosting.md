@@ -95,6 +95,7 @@ BURROW_PASSWORD=change-me ./target/release/burrow
 | `BURROW_HISTORY_ALL` | `false` | Keep every version for that long instead of thinning older ones (the newest 50 of a page stay whatever their age). |
 | `BURROW_TRASH_DAYS` | `0` | Delete items from the trash for good once they've been there this many days, checked at startup and daily (`0` = keep until you empty it). |
 | `BURROW_BACKUP_DIR` | `backups` next to the notes | Folder for [nightly backups](#nightly-backups). Without Docker, `off` turns them off. |
+| `BURROW_PASTE_URL` | *(none)* | Address of a [paste](https://github.com/topaz/paste) site. Set, the Share dialog of a page also offers [**As a paste**](guide.md#sharing). |
 | `BURROW_FED_LOOPBACK` | `0` | Testing only: `1` lets two Burrows on the same machine connect to each other (see [Between Burrows](guide.md#between-burrows)). Real connections never go to this machine's own address. |
 | `TZ` | `UTC` | Time zone for reminders of someone whose browser hasn't told Burrow theirs yet (for example `Europe/Oslo`). Everyone else's reminders follow the time zone of the browser they use Burrow in. |
 

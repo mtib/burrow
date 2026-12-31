@@ -1,7 +1,11 @@
 // node tests/browser/sharing.test.mjs: a synced block, a shared link, and an invite taken up by someone new
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { open, until } from './app.mjs'
+
+// what the paste site does with the part after the #; Python has LZMA built in, Node doesn't
+const unlzma = url => execFileSync('python3', ['-c', 'import sys,lzma,base64;sys.stdout.buffer.write(lzma.decompress(base64.b64decode(sys.stdin.read()),format=lzma.FORMAT_ALONE))'], { input: url.split('#')[1], encoding: 'utf8' })
 
 let app
 before(async () => {
@@ -33,6 +37,21 @@ test('a link made in the Share dialog', async () => {
   await app.see(`fetch('/api/shares').then(r => r.json()).then(l => l.length === 1)`)
   link = await app.ev(`fetch('/api/shares').then(r => r.json()).then(l => l[0].token)`)
   assert.ok(link)
+})
+
+test('as a paste: only offered with a paste site, and the link holds the saved page', async () => {
+  assert.equal(await app.ev(`!!document.querySelector('dialog[open] .new-paste')`), false)
+  await app.stop(); await app.start({ BURROW_PASTE_URL: 'https://paste.example' }); await app.load()
+  await app.go('Plans/Summer.md')
+  await app.caretAfter('lake'); await app.type(' now')
+  await app.click('.share-btn')
+  await app.click('dialog[open] .new-paste')
+  await app.see(`!!document.querySelector('dialog[open] [aria-label="Paste link"]')`)
+  await app.shot('share-paste')
+  const url = await app.ev(`document.querySelector('dialog[open] [aria-label="Paste link"]').value`)
+  assert.ok(url.startsWith('https://paste.example/#'))
+  assert.equal(unlzma(url), '# Summer\n\n' + app.read('Plans/Summer.md'))
+  assert.match(app.read('Plans/Summer.md'), /lake.* now/)
 })
 
 test('a visitor sees that page, can’t edit it, and nothing else is there', async () => {

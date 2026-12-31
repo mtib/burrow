@@ -20,6 +20,7 @@ This repository is public. No notes, host names, addresses or other deployment d
 | Ctrl+K (⌘K) opens search, instead of Ctrl+Shift+F; a link is Ctrl+Shift+K | the key handler and `KEYS` / `NAV_KEYS` in `web/app.js`, the link button in `web/fmtbar.js`, the hint in `web/switcher.js`, `docs/guide.md` |
 | No glyph separators such as " · " in the UI: commas, parentheses or separate lines | small edits in `web/*.js`, the reminder title in `src/notify.rs` |
 | An app can keep folders of its own here: `POST /api/sync` with a connection token, sharing a folder with everyone, keeping every version (`BURROW_HISTORY_ALL`), links written from the folder's root | `src/sync.rs` and `src/sync_tests.rs`; small hooks in `src/api.rs` (`move_real`), `src/auth.rs` (`grants_to`), `src/history.rs`, `src/mcp/conn.rs`, `src/main.rs`, `src/shares*.rs`, `src/trash.rs`; `resolveAppLink` in `web/pagelinks.js`. Its pages are shown by their heading, without the properties it keeps for itself: `dress` in `src/sync.rs`, `titled` and `hidden` in `web/app.js`, `web/editor-props.js` |
+| **As a paste** in the Share dialog: a link to a [paste](https://github.com/topaz/paste) site with the page's text in it, when `BURROW_PASTE_URL` is set | `web/paste.js`, `web/vendor/lzma-c.min.js.gz`; hooks in `web/share.js`, `savedText` in `web/app.js`, `PASTE_URL` in `src/users_api.rs` |
 | Notifications also work in Chromium builds that get Google's staging push server (`jmt17.google.com`) | `SERVICES` in `src/push.rs`; drop it once upstream has it |
 
 Keep the list short and this table current.
@@ -38,7 +39,7 @@ Keep the list short and this table current.
 1. Read the release notes: some versions have migrations.
 2. `git fetch upstream --tags`, then fast-forward `main` to `upstream/main` and push it.
 3. On `omarchy`, `git merge vX.Y.Z` (the release tag). Merge, don't rebase: the branch is published. In a conflict take upstream's version and put our small change back on top.
-4. If the number of assets changed, the array length in `src/assets.rs` is upstream's plus our 3.
+4. If the number of assets changed, the array length in `src/assets.rs` is upstream's plus our 5.
 5. Look for new " · " separators in `web/*.js` and for new screens that `omarchy.css` doesn't cover yet.
 6. Run all the checks below and look at the app, on a desktop and a phone width.
 
@@ -56,3 +57,11 @@ for t in tests/*.test.mjs tests/server/*.test.mjs tests/browser/*.test.mjs; do C
 ## Releases
 
 Images are tagged `<upstream version>-omarchy.<n>`, built from `omarchy` with the `Dockerfile`. The version the app reports stays upstream's.
+
+## Shipping
+
+The owner's standing instruction (2026-12-31): once a change to this fork is done and the checks pass, commit it on `omarchy`, push, build the next image, deploy it and monitor it, without asking first. Report what was shipped.
+
+Ask first when it risks loss: a migration or anything else that rewrites, moves or deletes notes or `.burrow/`; a change after which the previous image can't be put back on the same files; an upstream release that does either; anything that could show private pages to others. Never force-push.
+
+The hosts and the steps are deployment details, so they are not in this public repository: they are in the owner's private homelab knowledge base, on the page about this service.
